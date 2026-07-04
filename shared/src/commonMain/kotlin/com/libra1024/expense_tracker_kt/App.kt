@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.libra1024.expense_tracker_kt.service.ExpenseService
+import com.libra1024.expense_tracker_kt.ui.DashboardScreen
 
 @Composable
 fun App() {
@@ -23,7 +24,10 @@ fun App() {
                 modifier = Modifier.padding(innerPadding)
             ) {
                 composable("dashboard") {
-                    Text("Dashboard Screen")
+                    DashboardScreen(
+                        expenseService = expenseService,
+                        onNavigateToAddExpense = { navController.navigate("add_expense") }
+                    )
                 }
                 composable("add_expense") {
                     Text("Add Expense Screen")

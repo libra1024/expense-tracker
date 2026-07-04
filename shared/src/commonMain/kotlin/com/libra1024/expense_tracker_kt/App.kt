@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.libra1024.expense_tracker_kt.service.ExpenseService
+import com.libra1024.expense_tracker_kt.ui.AddExpenseScreen
 import com.libra1024.expense_tracker_kt.ui.DashboardScreen
 
 @Composable
@@ -30,7 +31,10 @@ fun App() {
                     )
                 }
                 composable("add_expense") {
-                    Text("Add Expense Screen")
+                    AddExpenseScreen(
+                        expenseService = expenseService,
+                        onNavigateBack = { navController.popBackStack() }
+                    )
                 }
                 composable("calendar") {
                     Text("Calendar Screen")

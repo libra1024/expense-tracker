@@ -16,7 +16,9 @@ fun DashboardScreen(
     onNavigateToAddExpense: () -> Unit
 ) {
     var categoryFilter by remember { mutableStateOf<String?>(null) }
-    val expenses = remember(categoryFilter) { expenseService.getExpensesFiltered(category = categoryFilter) }
+    val expenses by remember(categoryFilter) { 
+        expenseService.observeExpensesFiltered(category = categoryFilter) 
+    }.collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Mis Gastos") }) },
@@ -38,7 +40,7 @@ fun DashboardScreen(
                 Text("No tienes gastos registrados con este filtro.")
             } else {
                 LazyColumn {
-                    items(expenses) { expense ->
+                    items(items = expenses, key = { it.id }) { expense ->
                         Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(expense.category, style = MaterialTheme.typography.titleMedium)

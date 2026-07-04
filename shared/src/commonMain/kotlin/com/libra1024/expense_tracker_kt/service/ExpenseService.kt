@@ -3,6 +3,7 @@ package com.libra1024.expense_tracker_kt.service
 import com.libra1024.expense_tracker_kt.model.Expense
 
 class ExpenseService {
+    // Note: This is a single-threaded stub meant to be replaced by a real database. It is not thread-safe.
     private val expenses = mutableListOf<Expense>()
 
     fun addExpense(expense: Expense) {
@@ -18,7 +19,7 @@ class ExpenseService {
         if (dateStr != null) {
             filtered = filtered.filter { it.date.startsWith(dateStr) }
         }
-        if (category != null && category != "Todas") {
+        if (category != null) {
             filtered = filtered.filter { it.category == category }
         }
         return filtered.sortedByDescending { it.date }

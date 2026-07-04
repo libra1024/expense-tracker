@@ -5,6 +5,7 @@ data class Expense(
     val amount: Double,
     val category: String,
     val description: String,
+    // The date should be in ISO-8601 string format (e.g., "YYYY-MM-DD") as filtering and sorting logic relies on this format.
     val date: String,
     val syncStatus: Int = 0
 )

@@ -27,9 +27,12 @@ fun CalendarScreen(
     expenseService: ExpenseService,
     onOpenDrawer: () -> Unit
 ) {
-    var dateFilter by remember { mutableStateOf("") }
-    val expenses by remember(dateFilter) { 
-        expenseService.observeExpensesFiltered(dateStr = dateFilter.takeIf { it.isNotBlank() }) 
+    var isRangeMode by remember { mutableStateOf(false) }
+    var startDate by remember { mutableStateOf<String?>(null) }
+    var endDate by remember { mutableStateOf<String?>(null) }
+    
+    val expenses by remember(startDate, endDate) { 
+        expenseService.observeExpensesFiltered(startDate = startDate, endDate = endDate) 
     }.collectAsState(initial = emptyList())
 
     Scaffold(
@@ -45,15 +48,52 @@ fun CalendarScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
+                Text("Modo Rango:", modifier = Modifier.padding(end = 8.dp))
+                Switch(
+                    checked = isRangeMode,
+                    onCheckedChange = { 
+                        isRangeMode = it
+                        // Reset selection when switching modes
+                        startDate = null
+                        endDate = null
+                    }
+                )
+            }
+            
             val days = (1..31).toList()
             LazyVerticalGrid(columns = GridCells.Fixed(7), modifier = Modifier.fillMaxWidth().height(250.dp).padding(bottom = 16.dp)) {
                 items(days) { day ->
                     val dateString = "2026-07-${day.toString().padStart(2, '0')}"
-                    val isSelected = dateFilter == dateString
+                    
+                    val isSelected = if (isRangeMode) {
+                        if (startDate != null && endDate != null) {
+                            dateString >= minOf(startDate!!, endDate!!) && dateString <= maxOf(startDate!!, endDate!!)
+                        } else if (startDate != null) {
+                            dateString == startDate
+                        } else {
+                            false
+                        }
+                    } else {
+                        dateString == startDate
+                    }
+                    
                     Box(
                         modifier = Modifier.padding(4.dp).aspectRatio(1f).clip(CircleShape)
                             .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
-                            .clickable { dateFilter = dateString },
+                            .clickable {
+                                if (isRangeMode) {
+                                    if (startDate == null || (startDate != null && endDate != null)) {
+                                        startDate = dateString
+                                        endDate = null
+                                    } else {
+                                        endDate = dateString
+                                    }
+                                } else {
+                                    startDate = dateString
+                                    endDate = null
+                                }
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Text(day.toString(), color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
@@ -61,8 +101,16 @@ fun CalendarScreen(
                 }
             }
 
-            if (dateFilter.isNotBlank()) {
-                Text("Gastos del $dateFilter", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+            if (startDate != null) {
+                val headerText = if (isRangeMode && endDate != null) {
+                    val s = minOf(startDate!!, endDate!!)
+                    val e = maxOf(startDate!!, endDate!!)
+                    "Gastos del $s al $e"
+                } else {
+                    "Gastos del $startDate"
+                }
+                
+                Text(headerText, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
                 if (expenses.isEmpty()) {
                     Text("No hay gastos registrados en esta fecha.")
                 } else {
@@ -73,7 +121,7 @@ fun CalendarScreen(
                     }
                 }
             } else {
-                Text("Ingresa una fecha para ver los gastos.")
+                Text("Selecciona ${if (isRangeMode) "un rango de fechas" else "una fecha"} para ver los gastos.")
             }
         }
     }

@@ -24,8 +24,8 @@ fun DashboardScreen(
     var dateFilter by remember { mutableStateOf<String?>(null) }
     var expandedCategory by remember { mutableStateOf(false) }
 
-    val expenses by remember(categoryFilter, dateFilter) { 
-        expenseService.observeExpensesFiltered(dateStr = dateFilter, category = categoryFilter) 
+    val expenses by remember(dateFilter, categoryFilter) { 
+        expenseService.observeExpensesFiltered(startDate = dateFilter, category = categoryFilter) 
     }.collectAsState(initial = emptyList())
 
     Scaffold(

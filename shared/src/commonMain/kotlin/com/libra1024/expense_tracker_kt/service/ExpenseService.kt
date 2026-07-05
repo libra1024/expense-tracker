@@ -55,10 +55,12 @@ class ExpenseService {
         return _expenses.value.sortedByDescending { it.date }
     }
 
-    fun getExpensesFiltered(dateStr: String? = null, category: String? = null): List<Expense> {
+    fun getExpensesFiltered(startDate: String? = null, endDate: String? = null, category: String? = null): List<Expense> {
         var filtered = _expenses.value
-        if (dateStr != null) {
-            filtered = filtered.filter { it.date.startsWith(dateStr) }
+        if (startDate != null && endDate != null) {
+            filtered = filtered.filter { it.date in startDate..endDate }
+        } else if (startDate != null) {
+            filtered = filtered.filter { it.date.startsWith(startDate) }
         }
         if (category != null && category != "Todas") {
             filtered = filtered.filter { it.category == category }
@@ -66,11 +68,13 @@ class ExpenseService {
         return filtered.sortedByDescending { it.date }
     }
 
-    fun observeExpensesFiltered(dateStr: String? = null, category: String? = null): Flow<List<Expense>> {
+    fun observeExpensesFiltered(startDate: String? = null, endDate: String? = null, category: String? = null): Flow<List<Expense>> {
         return _expenses.map { list ->
             var filtered = list
-            if (dateStr != null) {
-                filtered = filtered.filter { it.date.startsWith(dateStr) }
+            if (startDate != null && endDate != null) {
+                filtered = filtered.filter { it.date in startDate..endDate }
+            } else if (startDate != null) {
+                filtered = filtered.filter { it.date.startsWith(startDate) }
             }
             if (category != null && category != "Todas") {
                 filtered = filtered.filter { it.category == category }

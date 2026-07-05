@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -32,8 +33,10 @@ import com.libra1024.expense_tracker_kt.service.ExpenseService
 import com.libra1024.expense_tracker_kt.ui.AddExpenseScreen
 import com.libra1024.expense_tracker_kt.ui.CalendarScreen
 import com.libra1024.expense_tracker_kt.ui.DashboardScreen
-import com.libra1024.expense_tracker_kt.ui.SettingsScreen
 import com.libra1024.expense_tracker_kt.ui.ExpenseDetailScreen
+import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
+import com.libra1024.expense_tracker_kt.ui.SettingsScreen
+import com.libra1024.expense_tracker_kt.ui.getStrings
 import com.libra1024.expense_tracker_kt.ui.theme.AppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -53,7 +56,7 @@ fun AppDrawer(
             contentAlignment = Alignment.BottomStart
         ) {
             Text(
-                text = "Expense Tracker",
+                text = LocalAppStrings.current.appTitle,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.padding(16.dp)
@@ -62,21 +65,21 @@ fun AppDrawer(
         Spacer(Modifier.height(12.dp))
         NavigationDrawerItem(
             icon = { Icon(Icons.AutoMirrored.Rounded.List, contentDescription = null) },
-            label = { Text("Mis Gastos") },
+            label = { Text(LocalAppStrings.current.myExpenses) },
             selected = currentRoute == "dashboard",
             onClick = { navigateTo("dashboard"); closeDrawer() },
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
         NavigationDrawerItem(
             icon = { Icon(Icons.Rounded.DateRange, contentDescription = null) },
-            label = { Text("Calendario") },
+            label = { Text(LocalAppStrings.current.calendar) },
             selected = currentRoute == "calendar",
             onClick = { navigateTo("calendar"); closeDrawer() },
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
         NavigationDrawerItem(
             icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-            label = { Text("Ajustes") },
+            label = { Text(LocalAppStrings.current.settings) },
             selected = currentRoute == "settings",
             onClick = { navigateTo("settings"); closeDrawer() },
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -100,7 +103,8 @@ fun App() {
     AppTheme(
         useDarkTheme = darkTheme
     ) {
-        val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+        CompositionLocalProvider(LocalAppStrings provides getStrings(appLanguage)) {
+            val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
         val coroutineScope = rememberCoroutineScope()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route ?: "dashboard"
@@ -195,6 +199,7 @@ fun App() {
                     }
                 }
             }
+        }
         }
     }
 }

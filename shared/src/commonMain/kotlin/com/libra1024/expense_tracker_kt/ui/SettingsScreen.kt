@@ -28,7 +28,7 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Ajustes") },
+                title = { Text(LocalAppStrings.current.settings) },
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
                         Icon(Icons.Default.Menu, contentDescription = "Menu")
@@ -39,7 +39,7 @@ fun SettingsScreen(
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             
-            Text("Idioma", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            Text(LocalAppStrings.current.language, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
             ExposedDropdownMenuBox(
                 expanded = expandedLanguage,
                 onExpandedChange = { expandedLanguage = !expandedLanguage },
@@ -69,7 +69,7 @@ fun SettingsScreen(
             }
 
             var expandedTheme by remember { mutableStateOf(false) }
-            Text("Tema", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            Text(LocalAppStrings.current.theme, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
             ExposedDropdownMenuBox(
                 expanded = expandedTheme,
                 onExpandedChange = { expandedTheme = !expandedTheme },
@@ -87,7 +87,7 @@ fun SettingsScreen(
                     expanded = expandedTheme,
                     onDismissRequest = { expandedTheme = false }
                 ) {
-                    listOf("Sistema", "Claro", "Oscuro").forEach { theme ->
+                    listOf(LocalAppStrings.current.sysTheme, LocalAppStrings.current.lightTheme, LocalAppStrings.current.darkTheme).forEach { theme ->
                         DropdownMenuItem(
                             text = { Text(theme) },
                             onClick = { selectedTheme = theme; expandedTheme = false }
@@ -96,11 +96,11 @@ fun SettingsScreen(
                 }
             }
 
-            Text("Meta de Ahorro", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            Text(LocalAppStrings.current.dailyLimit, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
             OutlinedTextField(
                 value = limitInput,
                 onValueChange = { limitInput = it },
-                label = { Text("Límite Diario ($)") },
+                label = { Text(LocalAppStrings.current.dailyLimitAmount) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             )
@@ -113,7 +113,7 @@ fun SettingsScreen(
                 },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             ) {
-                Text("Aplicar Cambios")
+                Text(LocalAppStrings.current.applyChanges)
             }
 
             Button(

@@ -61,6 +61,25 @@ fun DateSelectionCalendar(
                 }
             )
         }
+        val calendarColors = DatePickerDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.background,
+            titleContentColor = MaterialTheme.colorScheme.onBackground,
+            headlineContentColor = MaterialTheme.colorScheme.onBackground,
+            weekdayContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            subheadContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            yearContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            currentYearContentColor = MaterialTheme.colorScheme.primary,
+            selectedYearContentColor = MaterialTheme.colorScheme.onPrimary,
+            selectedYearContainerColor = MaterialTheme.colorScheme.primary,
+            dayContentColor = MaterialTheme.colorScheme.onBackground,
+            disabledDayContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+            selectedDayContentColor = MaterialTheme.colorScheme.onPrimary,
+            selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+            todayContentColor = MaterialTheme.colorScheme.primary,
+            todayDateBorderColor = MaterialTheme.colorScheme.primary,
+            dayInSelectionRangeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+            dayInSelectionRangeContentColor = MaterialTheme.colorScheme.onBackground
+        )
         
         if (isRangeMode) {
             val state = rememberDateRangePickerState(
@@ -92,7 +111,8 @@ fun DateSelectionCalendar(
                 modifier = Modifier.fillMaxWidth(),
                 title = null,
                 headline = null,
-                showModeToggle = true
+                showModeToggle = true,
+                colors = calendarColors
             )
         } else {
             val state = rememberDatePickerState(
@@ -120,7 +140,8 @@ fun DateSelectionCalendar(
                 modifier = Modifier.fillMaxWidth(),
                 title = null,
                 headline = null,
-                showModeToggle = true
+                showModeToggle = true,
+                colors = calendarColors
             )
         }
     }

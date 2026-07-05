@@ -67,11 +67,12 @@ fun SettingsScreen(
                 Text("Iniciar sesión con Google")
             }
 
-            OutlinedButton(
-                onClick = { /* Placeholder for DB Reset */ },
-                modifier = Modifier.fillMaxWidth()
+            Button(
+                onClick = { /* Placeholder for Google Sheets Sync */ },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = false // Disabled until login is implemented
             ) {
-                Text("Restablecer Base de Datos (Limpiar todo)", color = MaterialTheme.colorScheme.error)
+                Text("Sincronizar con Google Sheets")
             }
         }
     }

@@ -32,6 +32,13 @@ class ExpenseService {
     private val _dailyLimit = MutableStateFlow<Double>(50.0) // Default $50/day
     val dailyLimit: StateFlow<Double> = _dailyLimit.asStateFlow()
 
+    private val _appLanguage = MutableStateFlow<String>("es")
+    val appLanguage: StateFlow<String> = _appLanguage.asStateFlow()
+
+    fun setLanguage(language: String) {
+        _appLanguage.value = language
+    }
+
     fun setDailyLimit(limit: Double) {
         _dailyLimit.value = limit
     }
@@ -60,6 +67,10 @@ class ExpenseService {
 
     fun getExpenses(): List<Expense> {
         return _expenses.value.sortedByDescending { it.date }
+    }
+
+    fun getExpenseById(id: String): Expense? {
+        return _expenses.value.find { it.id == id }
     }
 
     fun getExpensesFiltered(startDate: String? = null, endDate: String? = null, category: String? = null): List<Expense> {

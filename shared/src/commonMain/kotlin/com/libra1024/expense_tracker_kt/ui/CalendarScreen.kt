@@ -3,6 +3,7 @@ package com.libra1024.expense_tracker_kt.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
+import com.libra1024.expense_tracker_kt.ui.components.TrafficLightCalendar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -52,71 +53,16 @@ fun CalendarScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-                Text("Modo Rango:", modifier = Modifier.padding(end = 8.dp))
-                Switch(
-                    checked = isRangeMode,
-                    onCheckedChange = { 
-                        isRangeMode = it
-                        // Reset selection when switching modes
-                        startDate = null
-                        endDate = null
-                    }
-                )
-            }
-            
-            val days = (1..31).toList()
-            LazyVerticalGrid(columns = GridCells.Fixed(7), modifier = Modifier.fillMaxWidth().height(250.dp).padding(bottom = 16.dp)) {
-                items(days) { day ->
-                    val dateString = "2026-07-${day.toString().padStart(2, '0')}"
-                    
-                    val totalSpent = allExpenses.filter { it.date == dateString }.sumOf { it.amount }
-                    val cellColor = when {
-                        totalSpent == 0.0 -> Color.Transparent
-                        totalSpent < dailyLimit * 0.5 -> Color(0xFF81C784) // Green
-                        totalSpent < dailyLimit -> Color(0xFFFFD54F) // Yellow
-                        else -> Color(0xFFE57373) // Red
-                    }
-                    
-                    val isSelected = if (isRangeMode) {
-                        if (startDate != null && endDate != null) {
-                            dateString >= minOf(startDate!!, endDate!!) && dateString <= maxOf(startDate!!, endDate!!)
-                        } else if (startDate != null) {
-                            dateString == startDate
-                        } else {
-                            false
-                        }
-                    } else {
-                        dateString == startDate
-                    }
-                    
-                    Box(
-                        modifier = Modifier.padding(4.dp).aspectRatio(1f).clip(CircleShape)
-                            .background(cellColor)
-                            .border(
-                                width = if (isSelected) 3.dp else 0.dp, 
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, 
-                                shape = CircleShape
-                            )
-                            .clickable {
-                                if (isRangeMode) {
-                                    if (startDate == null || (startDate != null && endDate != null)) {
-                                        startDate = dateString
-                                        endDate = null
-                                    } else {
-                                        endDate = dateString
-                                    }
-                                } else {
-                                    startDate = dateString
-                                    endDate = null
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(day.toString(), color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-            }
+            TrafficLightCalendar(
+                allExpenses = allExpenses,
+                dailyLimit = dailyLimit,
+                isRangeMode = isRangeMode,
+                onRangeModeChange = { isRangeMode = it },
+                startDate = startDate,
+                endDate = endDate,
+                onStartDateChange = { startDate = it },
+                onEndDateChange = { endDate = it }
+            )
 
             if (startDate != null) {
                 val headerText = if (isRangeMode && endDate != null) {

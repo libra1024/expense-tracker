@@ -3,7 +3,10 @@ package com.libra1024.expense_tracker_kt
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,22 +28,24 @@ import kotlinx.coroutines.launch
 fun AppDrawer(
     currentRoute: String,
     navigateTo: (String) -> Unit,
-    closeDrawer: () -> Unit,
-    coroutineScope: CoroutineScope
+    closeDrawer: () -> Unit
 ) {
     ModalDrawerSheet {
         Spacer(Modifier.height(12.dp))
         NavigationDrawerItem(
+            icon = { Icon(Icons.Default.List, contentDescription = null) },
             label = { Text("Mis Gastos") },
             selected = currentRoute == "dashboard",
             onClick = { navigateTo("dashboard"); closeDrawer() }
         )
         NavigationDrawerItem(
+            icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
             label = { Text("Calendario") },
             selected = currentRoute == "calendar",
             onClick = { navigateTo("calendar"); closeDrawer() }
         )
         NavigationDrawerItem(
+            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
             label = { Text("Ajustes") },
             selected = currentRoute == "settings",
             onClick = { navigateTo("settings"); closeDrawer() }
@@ -70,8 +75,7 @@ fun App() {
                             restoreState = true
                         }
                     },
-                    closeDrawer = { coroutineScope.launch { drawerState.close() } },
-                    coroutineScope = coroutineScope
+                    closeDrawer = { coroutineScope.launch { drawerState.close() } }
                 )
             }
         ) {

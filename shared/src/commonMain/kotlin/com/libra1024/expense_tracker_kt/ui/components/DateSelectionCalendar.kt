@@ -20,15 +20,19 @@ fun DateSelectionCalendar(
     onStartDateChange: (String?) -> Unit,
     onEndDateChange: (String?) -> Unit
 ) {
+    val currentOnStartDateChange by rememberUpdatedState(onStartDateChange)
+    val currentOnEndDateChange by rememberUpdatedState(onEndDateChange)
+    val currentOnRangeModeChange by rememberUpdatedState(onRangeModeChange)
+
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
             Text(LocalAppStrings.current.rangeMode, modifier = Modifier.padding(end = 8.dp))
             Switch(
                 checked = isRangeMode,
                 onCheckedChange = { 
-                    onRangeModeChange(it)
-                    onStartDateChange(null)
-                    onEndDateChange(null)
+                    currentOnRangeModeChange(it)
+                    // Retain startDate when switching modes to provide a smoother UX
+                    currentOnEndDateChange(null)
                 }
             )
         }
@@ -38,15 +42,27 @@ fun DateSelectionCalendar(
                 initialSelectedStartDateMillis = stringToEpoch(startDate),
                 initialSelectedEndDateMillis = stringToEpoch(endDate)
             )
+            
+            // Sync from state to parent
             LaunchedEffect(state.selectedStartDateMillis, state.selectedEndDateMillis) {
                 val newStart = epochToString(state.selectedStartDateMillis)
                 val newEnd = epochToString(state.selectedEndDateMillis)
-                if (newStart != startDate) onStartDateChange(newStart)
-                if (newEnd != endDate) onEndDateChange(newEnd)
+                if (newStart != startDate) currentOnStartDateChange(newStart)
+                if (newEnd != endDate) currentOnEndDateChange(newEnd)
             }
+            
+            // Sync from parent to state
+            LaunchedEffect(startDate, endDate) {
+                val newStartMillis = stringToEpoch(startDate)
+                val newEndMillis = stringToEpoch(endDate)
+                if (state.selectedStartDateMillis != newStartMillis || state.selectedEndDateMillis != newEndMillis) {
+                    state.setSelection(newStartMillis, newEndMillis)
+                }
+            }
+            
             DateRangePicker(
                 state = state,
-                modifier = Modifier.fillMaxWidth().height(400.dp),
+                modifier = Modifier.fillMaxWidth(),
                 title = null,
                 headline = null,
                 showModeToggle = false
@@ -55,13 +71,24 @@ fun DateSelectionCalendar(
             val state = rememberDatePickerState(
                 initialSelectedDateMillis = stringToEpoch(startDate)
             )
+            
+            // Sync from state to parent
             LaunchedEffect(state.selectedDateMillis) {
                 val newStart = epochToString(state.selectedDateMillis)
-                if (newStart != startDate) onStartDateChange(newStart)
+                if (newStart != startDate) currentOnStartDateChange(newStart)
             }
+            
+            // Sync from parent to state
+            LaunchedEffect(startDate) {
+                val newStartMillis = stringToEpoch(startDate)
+                if (state.selectedDateMillis != newStartMillis) {
+                    state.selectedDateMillis = newStartMillis
+                }
+            }
+            
             DatePicker(
                 state = state,
-                modifier = Modifier.fillMaxWidth().height(400.dp),
+                modifier = Modifier.fillMaxWidth(),
                 title = null,
                 headline = null,
                 showModeToggle = false

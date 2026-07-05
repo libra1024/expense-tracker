@@ -19,13 +19,13 @@ fun epochToString(epoch: Long?): String? {
     return Instant.fromEpochMilliseconds(epoch).toLocalDateTime(TimeZone.UTC).date.toString()
 }
 
-fun getCurrentYearAndMonth(): Pair<Int, Int> {
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+fun getCurrentYearAndMonth(clock: Clock = Clock.System): Pair<Int, Int> {
+    val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
     return Pair(today.year, today.monthNumber)
 }
 
-fun isDateWithinOrBeforeCurrentMonth(epochMillis: Long): Boolean {
-    val (currentYear, currentMonth) = getCurrentYearAndMonth()
+fun isDateWithinOrBeforeCurrentMonth(epochMillis: Long, clock: Clock = Clock.System): Boolean {
+    val (currentYear, currentMonth) = getCurrentYearAndMonth(clock)
     val targetDate = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(TimeZone.UTC).date
     
     return targetDate.year < currentYear || (targetDate.year == currentYear && targetDate.monthNumber <= currentMonth)

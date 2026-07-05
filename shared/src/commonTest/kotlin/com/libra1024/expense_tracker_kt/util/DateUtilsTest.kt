@@ -3,6 +3,10 @@ package com.libra1024.expense_tracker_kt.util
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 
 class DateUtilsTest {
 
@@ -35,17 +39,35 @@ class DateUtilsTest {
         assertNull(epochToString(null))
     }
 
-    @kotlin.test.Test
-    fun testIsDateWithinOrBeforeCurrentMonth() {
-        // We use relative timestamps to test logic without needing a mock clock.
-        val todayEpoch = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+    class FixedClock(private val fixedInstant: Instant) : Clock {
+        override fun now(): Instant = fixedInstant
+    }
+
+    @Test
+    fun testGetCurrentYearAndMonth() {
+        val fixedClock = FixedClock(Instant.parse("2023-06-15T12:00:00Z"))
+        val (year, month) = getCurrentYearAndMonth(fixedClock)
+        assertEquals(2023, year)
+        assertEquals(6, month)
+    }
+
+    @Test
+    fun testIsDateWithinOrBeforeCurrentMonth_boundaryCases() {
+        val fixedClock = FixedClock(Instant.parse("2023-06-15T12:00:00Z"))
         
-        // A year ago should definitely be selectable
-        val oneYearAgo = todayEpoch - (365L * 24 * 60 * 60 * 1000)
-        kotlin.test.assertTrue(isDateWithinOrBeforeCurrentMonth(oneYearAgo))
+        // Same month
+        assertTrue(isDateWithinOrBeforeCurrentMonth(Instant.parse("2023-06-10T12:00:00Z").toEpochMilliseconds(), fixedClock))
         
-        // A year from now should definitely not be selectable
-        val oneYearFuture = todayEpoch + (365L * 24 * 60 * 60 * 1000)
-        kotlin.test.assertFalse(isDateWithinOrBeforeCurrentMonth(oneYearFuture))
+        // Previous month
+        assertTrue(isDateWithinOrBeforeCurrentMonth(Instant.parse("2023-05-31T12:00:00Z").toEpochMilliseconds(), fixedClock))
+        
+        // Next month
+        assertFalse(isDateWithinOrBeforeCurrentMonth(Instant.parse("2023-07-01T12:00:00Z").toEpochMilliseconds(), fixedClock))
+        
+        // Previous year
+        assertTrue(isDateWithinOrBeforeCurrentMonth(Instant.parse("2022-12-31T12:00:00Z").toEpochMilliseconds(), fixedClock))
+        
+        // Next year
+        assertFalse(isDateWithinOrBeforeCurrentMonth(Instant.parse("2024-01-01T12:00:00Z").toEpochMilliseconds(), fixedClock))
     }
 }

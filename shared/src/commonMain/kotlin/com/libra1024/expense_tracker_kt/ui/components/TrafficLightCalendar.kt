@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.model.Expense
-import kotlin.time.Clock
+import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
@@ -54,7 +54,7 @@ fun TrafficLightCalendar(
     onStartDateChange: (String?) -> Unit,
     onEndDateChange: (String?) -> Unit
 ) {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val today = com.libra1024.expense_tracker_kt.getTodayDate()
     var currentYear by remember { mutableStateOf(today.year) }
     var currentMonth by remember { mutableStateOf(today.monthNumber) }
 

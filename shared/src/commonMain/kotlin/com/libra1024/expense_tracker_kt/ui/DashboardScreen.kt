@@ -23,6 +23,7 @@ import androidx.compose.ui.window.Dialog
 fun DashboardScreen(
     expenseService: ExpenseService,
     onNavigateToAddExpense: () -> Unit,
+    onNavigateToDetail: (String) -> Unit = {},
     onOpenDrawer: () -> Unit = {}
 ) {
     var categoryFilter by remember { mutableStateOf<String?>(null) }
@@ -166,7 +167,10 @@ fun DashboardScreen(
             } else {
                 LazyColumn {
                     items(items = expenses, key = { it.id }) { expense ->
-                        ExpenseCard(expense = expense)
+                        ExpenseCard(
+                            expense = expense,
+                            modifier = Modifier.clickable { onNavigateToDetail(expense.id) }
+                        )
                     }
                 }
             }

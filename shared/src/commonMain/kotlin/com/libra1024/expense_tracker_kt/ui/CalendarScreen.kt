@@ -1,6 +1,7 @@
 package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.background
+import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -65,26 +66,9 @@ fun CalendarScreen(
                 if (expenses.isEmpty()) {
                     Text("No hay gastos registrados en esta fecha.")
                 } else {
-                    LazyColumn {
+                    LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         items(items = expenses, key = { it.id }) { expense ->
-                            Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                                Row(
-                                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column {
-                                        Text(expense.category, style = MaterialTheme.typography.titleMedium)
-                                        Text(expense.description, style = MaterialTheme.typography.bodySmall)
-                                        Text("Via: ${expense.paymentMethod}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Text(
-                                        text = "$${expense.amount}",
-                                        color = MaterialTheme.colorScheme.tertiary,
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                }
-                            }
+                            ExpenseCard(expense = expense)
                         }
                     }
                 }

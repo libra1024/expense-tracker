@@ -1,6 +1,7 @@
 package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.layout.*
+import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -95,24 +96,7 @@ fun DashboardScreen(
             } else {
                 LazyColumn {
                     items(items = expenses, key = { it.id }) { expense ->
-                        Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Row(
-                                modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(expense.category, style = MaterialTheme.typography.titleMedium)
-                                    Text(expense.date, style = MaterialTheme.typography.bodySmall)
-                                    Text("Via: ${expense.paymentMethod}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                                }
-                                Text(
-                                    text = "$${expense.amount}",
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        }
+                        ExpenseCard(expense = expense)
                     }
                 }
             }

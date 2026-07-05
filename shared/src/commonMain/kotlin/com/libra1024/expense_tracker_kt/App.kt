@@ -20,6 +20,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.libra1024.expense_tracker_kt.service.ExpenseService
 import com.libra1024.expense_tracker_kt.ui.AddExpenseScreen
+import com.libra1024.expense_tracker_kt.ui.CalendarScreen
 import com.libra1024.expense_tracker_kt.ui.DashboardScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -113,11 +114,6 @@ fun App() {
             }
         }
     }
-}
-
-@Composable
-fun CalendarScreen(expenseService: ExpenseService, onOpenDrawer: () -> Unit) {
-    Text("Calendar Screen")
 }
 
 @Composable

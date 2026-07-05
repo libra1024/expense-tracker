@@ -26,7 +26,7 @@ class ExpenseService {
     private val _paymentMethods = MutableStateFlow<List<String>>(listOf("Efectivo", "Tarjeta", "Transferencia"))
     val paymentMethods: StateFlow<List<String>> = _paymentMethods.asStateFlow()
 
-    private val _appTheme = MutableStateFlow<String>("System")
+    private val _appTheme = MutableStateFlow<String>("Sistema")
     val appTheme: StateFlow<String> = _appTheme.asStateFlow()
 
     private val _dailyLimit = MutableStateFlow<Double>(50.0) // Default $50/day

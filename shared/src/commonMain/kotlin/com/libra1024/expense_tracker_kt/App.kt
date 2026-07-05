@@ -90,8 +90,8 @@ fun App() {
     val appTheme by expenseService.appTheme.collectAsState()
 
     val darkTheme = when (appTheme) {
-        "Dark" -> true
-        "Light" -> false
+        "Oscuro" -> true
+        "Claro" -> false
         else -> isSystemInDarkTheme()
     }
 

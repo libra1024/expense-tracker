@@ -45,7 +45,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             ) {
                 OutlinedTextField(
-                    value = if (selectedLanguage == "es") "Español" else "English",
+                    value = if (selectedLanguage == "es") "Español" else "Inglés",
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedLanguage) },
@@ -61,7 +61,7 @@ fun SettingsScreen(
                         onClick = { selectedLanguage = "es"; expandedLanguage = false }
                     )
                     DropdownMenuItem(
-                        text = { Text("English") },
+                        text = { Text("Inglés") },
                         onClick = { selectedLanguage = "en"; expandedLanguage = false }
                     )
                 }
@@ -86,7 +86,7 @@ fun SettingsScreen(
                     expanded = expandedTheme,
                     onDismissRequest = { expandedTheme = false }
                 ) {
-                    listOf("System", "Light", "Dark").forEach { theme ->
+                    listOf("Sistema", "Claro", "Oscuro").forEach { theme ->
                         DropdownMenuItem(
                             text = { Text(theme) },
                             onClick = { onThemeChange(theme); expandedTheme = false }

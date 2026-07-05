@@ -16,7 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.service.ExpenseService
-
+import androidx.compose.ui.window.Dialog
+import com.libra1024.expense_tracker_kt.ui.components.TrafficLightCalendar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
@@ -26,38 +27,59 @@ fun DashboardScreen(
 ) {
     var categoryFilter by remember { mutableStateOf<String?>(null) }
     var dateFilter by remember { mutableStateOf<String?>(null) }
+    var endDateFilter by remember { mutableStateOf<String?>(null) }
     var expandedCategory by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState()
+    var isRangeMode by remember { mutableStateOf(false) }
+    var tempStartDate by remember { mutableStateOf<String?>(null) }
+    var tempEndDate by remember { mutableStateOf<String?>(null) }
+
+    val dailyLimit by expenseService.dailyLimit.collectAsState()
+    val allExpenses by expenseService.expenses.collectAsState()
 
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        // Very rough approximation of YYYY-MM-DD for UI demo purposes, 
-                        // as we just want the Material DatePicker UI.
-                        // For a real app we'd use kotlinx-datetime
-                        val daysSinceEpoch = (millis / 86400000)
-                        // Hacky way to just populate something or use a default date since this is UI-focused
-                        // In reality, this requires a proper date library. We will mock it as "2026-07-04" for the demo
-                        dateFilter = "2026-07-04" // Mocked date resolution
+        Dialog(onDismissRequest = { showDatePicker = false }) {
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.padding(16.dp).fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text("Seleccionar Fecha", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 16.dp))
+                    TrafficLightCalendar(
+                        allExpenses = allExpenses,
+                        dailyLimit = dailyLimit,
+                        isRangeMode = isRangeMode,
+                        onRangeModeChange = { isRangeMode = it },
+                        startDate = tempStartDate,
+                        endDate = tempEndDate,
+                        onStartDateChange = { tempStartDate = it },
+                        onEndDateChange = { tempEndDate = it }
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.End,
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                    ) {
+                        TextButton(onClick = { showDatePicker = false }) {
+                            Text("Cancelar")
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        TextButton(onClick = {
+                            dateFilter = tempStartDate
+                            endDateFilter = tempEndDate
+                            showDatePicker = false
+                        }) {
+                            Text("Aceptar")
+                        }
                     }
-                    showDatePicker = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                }
             }
-        ) {
-            DatePicker(state = datePickerState)
         }
     }
 
-    val expenses by remember(dateFilter, categoryFilter) { 
-        expenseService.observeExpensesFiltered(startDate = dateFilter, category = categoryFilter) 
+    val expenses by remember(dateFilter, endDateFilter, categoryFilter) { 
+        expenseService.observeExpensesFiltered(startDate = dateFilter, endDate = endDateFilter, category = categoryFilter) 
     }.collectAsState(initial = emptyList())
 
     Scaffold(
@@ -116,7 +138,7 @@ fun DashboardScreen(
                 
                 Box(modifier = Modifier.weight(1f)) {
                     OutlinedTextField(
-                        value = dateFilter ?: "Todas",
+                        value = if (dateFilter != null && endDateFilter != null) "$dateFilter - $endDateFilter" else dateFilter ?: "Todas",
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Fecha") },

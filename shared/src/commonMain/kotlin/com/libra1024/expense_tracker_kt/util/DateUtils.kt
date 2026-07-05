@@ -1,6 +1,5 @@
 package com.libra1024.expense_tracker_kt.util
 
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -19,13 +18,13 @@ fun epochToString(epoch: Long?): String? {
     return Instant.fromEpochMilliseconds(epoch).toLocalDateTime(TimeZone.UTC).date.toString()
 }
 
-fun getCurrentYearAndMonth(clock: Clock = Clock.System): Pair<Int, Int> {
-    val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+fun getCurrentYearAndMonth(forcedToday: LocalDate? = null): Pair<Int, Int> {
+    val today = forcedToday ?: com.libra1024.expense_tracker_kt.getTodayDate()
     return Pair(today.year, today.monthNumber)
 }
 
-fun isDateWithinOrBeforeCurrentMonth(epochMillis: Long, clock: Clock = Clock.System): Boolean {
-    val (currentYear, currentMonth) = getCurrentYearAndMonth(clock)
+fun isDateWithinOrBeforeCurrentMonth(epochMillis: Long, forcedToday: LocalDate? = null): Boolean {
+    val (currentYear, currentMonth) = getCurrentYearAndMonth(forcedToday)
     val targetDate = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(TimeZone.UTC).date
     
     return targetDate.year < currentYear || (targetDate.year == currentYear && targetDate.monthNumber <= currentMonth)

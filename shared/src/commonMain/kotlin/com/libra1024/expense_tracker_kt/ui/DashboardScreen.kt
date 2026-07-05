@@ -13,7 +13,8 @@ import com.libra1024.expense_tracker_kt.service.ExpenseService
 @Composable
 fun DashboardScreen(
     expenseService: ExpenseService,
-    onNavigateToAddExpense: () -> Unit
+    onNavigateToAddExpense: () -> Unit,
+    onOpenDrawer: () -> Unit = {}
 ) {
     var categoryFilter by remember { mutableStateOf<String?>(null) }
     val expenses by remember(categoryFilter) { 

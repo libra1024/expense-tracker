@@ -22,6 +22,7 @@ import com.libra1024.expense_tracker_kt.service.ExpenseService
 import com.libra1024.expense_tracker_kt.ui.AddExpenseScreen
 import com.libra1024.expense_tracker_kt.ui.CalendarScreen
 import com.libra1024.expense_tracker_kt.ui.DashboardScreen
+import com.libra1024.expense_tracker_kt.ui.SettingsScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -114,9 +115,4 @@ fun App() {
             }
         }
     }
-}
-
-@Composable
-fun SettingsScreen(onOpenDrawer: () -> Unit) {
-    Text("Settings Screen")
 }

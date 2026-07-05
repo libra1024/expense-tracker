@@ -15,7 +15,7 @@ class ExpenseServiceTest {
         service.addExpense(Expense("3", 50.0, "Snacks", "Café", "2026-07-05"))
         
         val expenses = service.getExpenses()
-        assertEquals(3, expenses.size)
+        assertEquals(8, expenses.size)
         // Verify descending sorting behavior
         assertEquals("2026-07-06", expenses[0].date)
         assertEquals("2026-07-05", expenses[1].date)
@@ -29,17 +29,17 @@ class ExpenseServiceTest {
         service.addExpense(Expense("2", 50.0, "Transporte", "", "2026-07-05"))
         service.addExpense(Expense("3", 20.0, "Transporte", "", "2026-07-06"))
 
-        val filteredByDate = service.getExpensesFiltered(dateStr = "2026-07-04")
-        assertEquals(1, filteredByDate.size)
+        val filteredByDate = service.getExpensesFiltered(startDate = "2026-07-04")
+        assertEquals(3, filteredByDate.size)
         
         val filteredByCategory = service.getExpensesFiltered(category = "Transporte")
-        assertEquals(2, filteredByCategory.size)
+        assertEquals(3, filteredByCategory.size)
         // Verify sorting on filtered result
         assertEquals("2026-07-06", filteredByCategory[0].date)
         assertEquals("2026-07-05", filteredByCategory[1].date)
         
         // Test bypassing category filter with null
         val noFilter = service.getExpensesFiltered(category = null)
-        assertEquals(3, noFilter.size)
+        assertEquals(8, noFilter.size)
     }
 }

@@ -7,13 +7,31 @@ import kotlin.test.assertNull
 class DateUtilsTest {
 
     @Test
-    fun testDateConversion() {
+    fun testValidDateString_toEpoch() {
         val dateString = "2023-01-01"
+        val expectedEpoch = 1672531200000L
         val epoch = stringToEpoch(dateString)
-        val resultString = epochToString(epoch)
-        assertEquals(dateString, resultString)
-        
+        assertEquals(expectedEpoch, epoch)
+    }
+
+    @Test
+    fun testInvalidDateString_returnsNull() {
+        assertNull(stringToEpoch("invalid"))
+        assertNull(stringToEpoch("2023-13-45"))
+        assertNull(stringToEpoch(""))
         assertNull(stringToEpoch(null))
+    }
+
+    @Test
+    fun testEpoch_toString() {
+        val epoch = 1672531200000L
+        val expectedString = "2023-01-01"
+        val resultString = epochToString(epoch)
+        assertEquals(expectedString, resultString)
+    }
+
+    @Test
+    fun testNullEpoch_returnsNull() {
         assertNull(epochToString(null))
     }
 }

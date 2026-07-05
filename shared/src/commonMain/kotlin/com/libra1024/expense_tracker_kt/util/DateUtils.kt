@@ -10,7 +10,7 @@ fun stringToEpoch(dateString: String?): Long? {
     if (dateString == null) return null
     return try {
         LocalDate.parse(dateString).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
-    } catch (e: Exception) { null }
+    } catch (e: IllegalArgumentException) { null }
 }
 
 fun epochToString(epoch: Long?): String? {

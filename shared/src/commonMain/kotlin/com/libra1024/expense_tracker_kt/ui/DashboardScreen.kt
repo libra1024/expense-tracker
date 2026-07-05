@@ -63,11 +63,13 @@ fun DashboardScreen(
                         colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                         modifier = Modifier.menuAnchor()
                     )
+                    val categories = expenseService.categories.collectAsState(initial = emptyList()).value
+                    val filterOptions = listOf(null) + categories
                     ExposedDropdownMenu(
                         expanded = expandedCategory,
                         onDismissRequest = { expandedCategory = false }
                     ) {
-                        listOf(null, "Comida", "Transporte", "Entretenimiento").forEach { selectionOption ->
+                        filterOptions.forEach { selectionOption ->
                             DropdownMenuItem(
                                 text = { Text(selectionOption ?: "Todas") },
                                 onClick = {
@@ -102,6 +104,7 @@ fun DashboardScreen(
                                 Column {
                                     Text(expense.category, style = MaterialTheme.typography.titleMedium)
                                     Text(expense.date, style = MaterialTheme.typography.bodySmall)
+                                    Text("Via: ${expense.paymentMethod}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                                 }
                                 Text(
                                     text = "$${expense.amount}",

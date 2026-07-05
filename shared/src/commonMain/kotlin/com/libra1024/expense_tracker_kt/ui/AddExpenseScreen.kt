@@ -17,12 +17,77 @@ fun AddExpenseScreen(
 ) {
     var amount by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Comida") }
+    
+    val categories by expenseService.categories.collectAsState(initial = emptyList())
+    val paymentMethods by expenseService.paymentMethods.collectAsState(initial = emptyList())
+
+    var category by remember(categories) { mutableStateOf(categories.firstOrNull() ?: "Comida") }
     var expandedCategory by remember { mutableStateOf(false) }
+    var showCategoryDialog by remember { mutableStateOf(false) }
+    var newCategoryName by remember { mutableStateOf("") }
+
+    var paymentMethod by remember(paymentMethods) { mutableStateOf(paymentMethods.firstOrNull() ?: "Efectivo") }
+    var expandedPayment by remember { mutableStateOf(false) }
+    var showPaymentDialog by remember { mutableStateOf(false) }
+    var newPaymentName by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Nuevo Gasto") }) }
     ) { padding ->
+        if (showCategoryDialog) {
+            AlertDialog(
+                onDismissRequest = { showCategoryDialog = false },
+                title = { Text("Nueva Categoría") },
+                text = {
+                    OutlinedTextField(
+                        value = newCategoryName,
+                        onValueChange = { newCategoryName = it },
+                        label = { Text("Nombre de categoría") }
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (newCategoryName.isNotBlank()) {
+                            expenseService.addCategory(newCategoryName)
+                            category = newCategoryName
+                        }
+                        showCategoryDialog = false
+                        newCategoryName = ""
+                    }) { Text("Agregar") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showCategoryDialog = false }) { Text("Cancelar") }
+                }
+            )
+        }
+
+        if (showPaymentDialog) {
+            AlertDialog(
+                onDismissRequest = { showPaymentDialog = false },
+                title = { Text("Nuevo Método de Pago") },
+                text = {
+                    OutlinedTextField(
+                        value = newPaymentName,
+                        onValueChange = { newPaymentName = it },
+                        label = { Text("Nombre del método") }
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (newPaymentName.isNotBlank()) {
+                            expenseService.addPaymentMethod(newPaymentName)
+                            paymentMethod = newPaymentName
+                        }
+                        showPaymentDialog = false
+                        newPaymentName = ""
+                    }) { Text("Agregar") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showPaymentDialog = false }) { Text("Cancelar") }
+                }
+            )
+        }
+
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             OutlinedTextField(
                 value = amount,
@@ -56,7 +121,7 @@ fun AddExpenseScreen(
                     expanded = expandedCategory,
                     onDismissRequest = { expandedCategory = false }
                 ) {
-                    listOf("Comida", "Transporte", "Entretenimiento").forEach { selectionOption ->
+                    categories.forEach { selectionOption ->
                         DropdownMenuItem(
                             text = { Text(selectionOption) },
                             onClick = {
@@ -65,6 +130,50 @@ fun AddExpenseScreen(
                             }
                         )
                     }
+                    DropdownMenuItem(
+                        text = { Text("Agregar Nueva...", color = MaterialTheme.colorScheme.primary) },
+                        onClick = {
+                            expandedCategory = false
+                            showCategoryDialog = true
+                        }
+                    )
+                }
+            }
+
+            ExposedDropdownMenuBox(
+                expanded = expandedPayment,
+                onExpandedChange = { expandedPayment = !expandedPayment },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+            ) {
+                OutlinedTextField(
+                    value = paymentMethod,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Método de Pago") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedPayment) },
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedPayment,
+                    onDismissRequest = { expandedPayment = false }
+                ) {
+                    paymentMethods.forEach { selectionOption ->
+                        DropdownMenuItem(
+                            text = { Text(selectionOption) },
+                            onClick = {
+                                paymentMethod = selectionOption
+                                expandedPayment = false
+                            }
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text("Agregar Nueva...", color = MaterialTheme.colorScheme.primary) },
+                        onClick = {
+                            expandedPayment = false
+                            showPaymentDialog = true
+                        }
+                    )
                 }
             }
 
@@ -79,7 +188,8 @@ fun AddExpenseScreen(
                             amount = amountDouble,
                             category = category,
                             description = description,
-                            date = currentDate
+                            date = currentDate,
+                            paymentMethod = paymentMethod
                         )
                         expenseService.addExpense(newExpense)
                         onNavigateBack()

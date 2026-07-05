@@ -25,6 +25,7 @@ import com.libra1024.expense_tracker_kt.ui.AddExpenseScreen
 import com.libra1024.expense_tracker_kt.ui.CalendarScreen
 import com.libra1024.expense_tracker_kt.ui.DashboardScreen
 import com.libra1024.expense_tracker_kt.ui.SettingsScreen
+import com.libra1024.expense_tracker_kt.ui.theme.AppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -69,8 +70,8 @@ fun App() {
         else -> isSystemInDarkTheme()
     }
 
-    MaterialTheme(
-        colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
+    AppTheme(
+        useDarkTheme = darkTheme
     ) {
         val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
         val coroutineScope = rememberCoroutineScope()

@@ -1,6 +1,8 @@
 package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -8,8 +10,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.libra1024.expense_tracker_kt.getTodayDate
 import com.libra1024.expense_tracker_kt.model.Expense
 import com.libra1024.expense_tracker_kt.service.ExpenseService
 import kotlin.random.Random
@@ -36,6 +40,14 @@ fun AddExpenseScreen(
     var showPaymentDialog by remember { mutableStateOf(false) }
     var newPaymentName by remember { mutableStateOf("") }
 
+    val minimalistColors = TextFieldDefaults.colors(
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
+        disabledContainerColor = Color.Transparent,
+        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+        unfocusedIndicatorColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+    )
+
     Scaffold(
         topBar = { TopAppBar(title = { Text(LocalAppStrings.current.addExpense) }) }
     ) { padding ->
@@ -44,10 +56,11 @@ fun AddExpenseScreen(
                 onDismissRequest = { showCategoryDialog = false },
                 title = { Text("Nueva Categoría") },
                 text = {
-                    OutlinedTextField(
+                    TextField(
                         value = newCategoryName,
                         onValueChange = { newCategoryName = it },
-                        label = { Text("Nombre de categoría") }
+                        label = { Text("Nombre de categoría") },
+                        colors = minimalistColors
                     )
                 },
                 confirmButton = {
@@ -71,10 +84,11 @@ fun AddExpenseScreen(
                 onDismissRequest = { showPaymentDialog = false },
                 title = { Text("Nuevo Método de Pago") },
                 text = {
-                    OutlinedTextField(
+                    TextField(
                         value = newPaymentName,
                         onValueChange = { newPaymentName = it },
-                        label = { Text("Nombre del método") }
+                        label = { Text("Nombre del método") },
+                        colors = minimalistColors
                     )
                 },
                 confirmButton = {
@@ -93,38 +107,39 @@ fun AddExpenseScreen(
             )
         }
 
-        Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    OutlinedTextField(
-                        value = amount,
-                        onValueChange = { amount = it },
-                        label = { Text(LocalAppStrings.current.amount) },
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null) }
-                    )
-                    OutlinedTextField(
-                        value = description,
-                        onValueChange = { description = it },
-                        label = { Text(LocalAppStrings.current.description) },
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).height(100.dp),
-                        maxLines = 3,
-                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
-                    )
+        Column(modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            TextField(
+                value = amount,
+                onValueChange = { amount = it },
+                label = { Text(LocalAppStrings.current.amount) },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null) },
+                colors = minimalistColors
+            )
+            TextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text(LocalAppStrings.current.description) },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                minLines = 3,
+                maxLines = 3,
+                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                colors = minimalistColors
+            )
             
             ExposedDropdownMenuBox(
                 expanded = expandedCategory,
                 onExpandedChange = { expandedCategory = !expandedCategory },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
             ) {
-                OutlinedTextField(
+                TextField(
                     value = category,
                     onValueChange = {},
                     readOnly = true,
                     label = { Text(LocalAppStrings.current.category) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory) },
-                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                    colors = minimalistColors,
                     modifier = Modifier.menuAnchor().fillMaxWidth()
                 )
                 ExposedDropdownMenu(
@@ -155,13 +170,13 @@ fun AddExpenseScreen(
                 onExpandedChange = { expandedPayment = !expandedPayment },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
             ) {
-                OutlinedTextField(
+                TextField(
                     value = paymentMethod,
                     onValueChange = {},
                     readOnly = true,
                     label = { Text("Método de Pago") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedPayment) },
-                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                    colors = minimalistColors,
                     modifier = Modifier.menuAnchor().fillMaxWidth()
                 )
                 ExposedDropdownMenu(
@@ -191,7 +206,7 @@ fun AddExpenseScreen(
                 onClick = {
                     val amountDouble = amount.toDoubleOrNull() ?: 0.0
                     if (amountDouble > 0) {
-                        val currentDate = "2026-07-04"
+                        val currentDate = getTodayDate().toString()
                         
                         val newExpense = Expense(
                             id = Random.nextInt().toString(),
@@ -216,8 +231,6 @@ fun AddExpenseScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(LocalAppStrings.current.cancel)
-            }
-                }
             }
         }
     }

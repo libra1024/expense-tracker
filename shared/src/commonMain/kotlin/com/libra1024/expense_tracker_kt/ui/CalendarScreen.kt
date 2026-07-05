@@ -1,25 +1,15 @@
 package com.libra1024.expense_tracker_kt.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
 import com.libra1024.expense_tracker_kt.ui.components.DateSelectionCalendar
-import androidx.compose.foundation.clickable
+import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.service.ExpenseService
 
@@ -61,9 +51,7 @@ fun CalendarScreen(
 
             if (startDate != null) {
                 val headerText = if (isRangeMode && endDate != null) {
-                    val s = minOf(startDate!!, endDate!!)
-                    val e = maxOf(startDate!!, endDate!!)
-                    LocalAppStrings.current.expensesFromTo(s, e)
+                    LocalAppStrings.current.expensesFromTo(startDate!!, endDate!!)
                 } else {
                     LocalAppStrings.current.expensesOf(startDate!!)
                 }

@@ -1,21 +1,26 @@
 package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     appTheme: String,
+    dailyLimit: Double,
     onThemeChange: (String) -> Unit,
+    onDailyLimitChange: (Double) -> Unit,
     onOpenDrawer: () -> Unit
 ) {
+    var limitInput by remember { mutableStateOf(dailyLimit.toString().removeSuffix(".0")) }
     var selectedLanguage by remember { mutableStateOf("es") }
     var expandedLanguage by remember { mutableStateOf(false) }
 
@@ -89,6 +94,20 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Text("Meta de Ahorro", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            OutlinedTextField(
+                value = limitInput,
+                onValueChange = { newValue ->
+                    limitInput = newValue
+                    newValue.toDoubleOrNull()?.let { limit -> 
+                        if (limit >= 0) onDailyLimitChange(limit) 
+                    }
+                },
+                label = { Text("Límite Diario ($)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+            )
 
             Button(
                 onClick = { /* Placeholder for Google Login */ },

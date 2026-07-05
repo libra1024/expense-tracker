@@ -29,6 +29,13 @@ class ExpenseService {
     private val _appTheme = MutableStateFlow<String>("System")
     val appTheme: StateFlow<String> = _appTheme.asStateFlow()
 
+    private val _dailyLimit = MutableStateFlow<Double>(50.0) // Default $50/day
+    val dailyLimit: StateFlow<Double> = _dailyLimit.asStateFlow()
+
+    fun setDailyLimit(limit: Double) {
+        _dailyLimit.value = limit
+    }
+
     fun addExpense(expense: Expense) {
         val currentList = _expenses.value.toMutableList()
         currentList.add(expense)

@@ -141,9 +141,12 @@ fun App() {
                         )
                     }
                     composable("settings") {
+                        val dailyLimit by expenseService.dailyLimit.collectAsState()
                         SettingsScreen(
                             appTheme = appTheme,
+                            dailyLimit = dailyLimit,
                             onThemeChange = { expenseService.setTheme(it) },
+                            onDailyLimitChange = { expenseService.setDailyLimit(it) },
                             onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
                         )
                     }

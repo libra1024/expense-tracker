@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    appTheme: String,
+    onThemeChange: (String) -> Unit,
     onOpenDrawer: () -> Unit
 ) {
     var selectedLanguage by remember { mutableStateOf("es") }
@@ -57,6 +59,34 @@ fun SettingsScreen(
                         text = { Text("English") },
                         onClick = { selectedLanguage = "en"; expandedLanguage = false }
                     )
+                }
+            }
+
+            var expandedTheme by remember { mutableStateOf(false) }
+            Text("Tema", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            ExposedDropdownMenuBox(
+                expanded = expandedTheme,
+                onExpandedChange = { expandedTheme = !expandedTheme },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+            ) {
+                OutlinedTextField(
+                    value = appTheme,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTheme) },
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                    modifier = Modifier.menuAnchor().fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedTheme,
+                    onDismissRequest = { expandedTheme = false }
+                ) {
+                    listOf("System", "Light", "Dark").forEach { theme ->
+                        DropdownMenuItem(
+                            text = { Text(theme) },
+                            onClick = { onThemeChange(theme); expandedTheme = false }
+                        )
+                    }
                 }
             }
 

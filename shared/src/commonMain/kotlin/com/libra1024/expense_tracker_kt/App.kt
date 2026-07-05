@@ -1,5 +1,6 @@
 package com.libra1024.expense_tracker_kt
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,9 +59,19 @@ fun AppDrawer(
 
 @Composable
 fun App() {
-    MaterialTheme {
-        val navController = rememberNavController()
-        val expenseService = remember { ExpenseService() }
+    val navController = rememberNavController()
+    val expenseService = remember { ExpenseService() }
+    val appTheme by expenseService.appTheme.collectAsState()
+
+    val darkTheme = when (appTheme) {
+        "Dark" -> true
+        "Light" -> false
+        else -> isSystemInDarkTheme()
+    }
+
+    MaterialTheme(
+        colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()
+    ) {
         val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
         val coroutineScope = rememberCoroutineScope()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -108,6 +120,8 @@ fun App() {
                     }
                     composable("settings") {
                         SettingsScreen(
+                            appTheme = appTheme,
+                            onThemeChange = { expenseService.setTheme(it) },
                             onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
                         )
                     }

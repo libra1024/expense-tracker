@@ -8,14 +8,47 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 
 class ExpenseService {
-    // Note: This is a single-threaded stub meant to be replaced by a real database. It is not thread-safe.
-    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
+    // Mock Data Initializer
+    private val initialMockData = listOf(
+        Expense(id = "1", amount = 15.50, category = "Comida", description = "Almuerzo", date = "2026-07-04", paymentMethod = "Efectivo"),
+        Expense(id = "2", amount = 45.00, category = "Transporte", description = "Gasolina", date = "2026-07-04", paymentMethod = "Tarjeta"),
+        Expense(id = "3", amount = 120.00, category = "Entretenimiento", description = "Cine", date = "2026-07-03", paymentMethod = "Tarjeta"),
+        Expense(id = "4", amount = 5.00, category = "Comida", description = "Café", date = "2026-07-03", paymentMethod = "Efectivo"),
+        Expense(id = "5", amount = 80.00, category = "Compras", description = "Ropa", date = "2026-07-01", paymentMethod = "Tarjeta")
+    )
+
+    private val _expenses = MutableStateFlow<List<Expense>>(initialMockData)
     val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
+
+    private val _categories = MutableStateFlow<List<String>>(listOf("Comida", "Transporte", "Entretenimiento", "Compras"))
+    val categories: StateFlow<List<String>> = _categories.asStateFlow()
+
+    private val _paymentMethods = MutableStateFlow<List<String>>(listOf("Efectivo", "Tarjeta", "Transferencia"))
+    val paymentMethods: StateFlow<List<String>> = _paymentMethods.asStateFlow()
+
+    private val _appTheme = MutableStateFlow<String>("System")
+    val appTheme: StateFlow<String> = _appTheme.asStateFlow()
 
     fun addExpense(expense: Expense) {
         val currentList = _expenses.value.toMutableList()
         currentList.add(expense)
         _expenses.value = currentList
+    }
+
+    fun addCategory(category: String) {
+        if (category.isNotBlank() && !_categories.value.contains(category)) {
+            _categories.value = _categories.value + category
+        }
+    }
+
+    fun addPaymentMethod(method: String) {
+        if (method.isNotBlank() && !_paymentMethods.value.contains(method)) {
+            _paymentMethods.value = _paymentMethods.value + method
+        }
+    }
+
+    fun setTheme(theme: String) {
+        _appTheme.value = theme
     }
 
     fun getExpenses(): List<Expense> {
@@ -27,7 +60,7 @@ class ExpenseService {
         if (dateStr != null) {
             filtered = filtered.filter { it.date.startsWith(dateStr) }
         }
-        if (category != null) {
+        if (category != null && category != "Todas") {
             filtered = filtered.filter { it.category == category }
         }
         return filtered.sortedByDescending { it.date }
@@ -39,7 +72,7 @@ class ExpenseService {
             if (dateStr != null) {
                 filtered = filtered.filter { it.date.startsWith(dateStr) }
             }
-            if (category != null) {
+            if (category != null && category != "Todas") {
                 filtered = filtered.filter { it.category == category }
             }
             filtered.sortedByDescending { it.date }

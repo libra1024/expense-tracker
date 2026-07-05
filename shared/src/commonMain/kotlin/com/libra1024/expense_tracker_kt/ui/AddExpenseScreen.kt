@@ -3,7 +3,12 @@ package com.libra1024.expense_tracker_kt.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.model.Expense
 import com.libra1024.expense_tracker_kt.service.ExpenseService
@@ -89,19 +94,24 @@ fun AddExpenseScreen(
         }
 
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-            OutlinedTextField(
-                value = amount,
-                onValueChange = { amount = it },
-                label = { Text("Monto") },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
-            )
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text("Descripción (Opcional)") },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).height(100.dp),
-                maxLines = 3
-            )
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    OutlinedTextField(
+                        value = amount,
+                        onValueChange = { amount = it },
+                        label = { Text("Monto") },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null) }
+                    )
+                    OutlinedTextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text("Descripción (Opcional)") },
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).height(100.dp),
+                        maxLines = 3,
+                        leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+                    )
             
             ExposedDropdownMenuBox(
                 expanded = expandedCategory,
@@ -206,6 +216,8 @@ fun AddExpenseScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Cancelar")
+            }
+                }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -30,6 +31,9 @@ fun CalendarScreen(
     var isRangeMode by remember { mutableStateOf(false) }
     var startDate by remember { mutableStateOf<String?>(null) }
     var endDate by remember { mutableStateOf<String?>(null) }
+    
+    val dailyLimit by expenseService.dailyLimit.collectAsState()
+    val allExpenses by expenseService.expenses.collectAsState()
     
     val expenses by remember(startDate, endDate) { 
         expenseService.observeExpensesFiltered(startDate = startDate, endDate = endDate) 
@@ -66,6 +70,14 @@ fun CalendarScreen(
                 items(days) { day ->
                     val dateString = "2026-07-${day.toString().padStart(2, '0')}"
                     
+                    val totalSpent = allExpenses.filter { it.date == dateString }.sumOf { it.amount }
+                    val cellColor = when {
+                        totalSpent == 0.0 -> Color.Transparent
+                        totalSpent < dailyLimit * 0.5 -> Color(0xFF81C784) // Green
+                        totalSpent < dailyLimit -> Color(0xFFFFD54F) // Yellow
+                        else -> Color(0xFFE57373) // Red
+                    }
+                    
                     val isSelected = if (isRangeMode) {
                         if (startDate != null && endDate != null) {
                             dateString >= minOf(startDate!!, endDate!!) && dateString <= maxOf(startDate!!, endDate!!)
@@ -80,7 +92,12 @@ fun CalendarScreen(
                     
                     Box(
                         modifier = Modifier.padding(4.dp).aspectRatio(1f).clip(CircleShape)
-                            .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent)
+                            .background(cellColor)
+                            .border(
+                                width = if (isSelected) 3.dp else 0.dp, 
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, 
+                                shape = CircleShape
+                            )
                             .clickable {
                                 if (isRangeMode) {
                                     if (startDate == null || (startDate != null && endDate != null)) {
@@ -96,7 +113,7 @@ fun CalendarScreen(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(day.toString(), color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface)
+                        Text(day.toString(), color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }

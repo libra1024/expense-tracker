@@ -37,7 +37,7 @@ fun AddExpenseScreen(
     var newPaymentName by remember { mutableStateOf("") }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Nuevo Gasto") }) }
+        topBar = { TopAppBar(title = { Text(LocalAppStrings.current.addExpense) }) }
     ) { padding ->
         if (showCategoryDialog) {
             AlertDialog(
@@ -99,7 +99,7 @@ fun AddExpenseScreen(
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { amount = it },
-                        label = { Text("Monto") },
+                        label = { Text(LocalAppStrings.current.amount) },
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         leadingIcon = { Icon(Icons.Default.AttachMoney, contentDescription = null) }
@@ -107,7 +107,7 @@ fun AddExpenseScreen(
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("Descripción (Opcional)") },
+                        label = { Text(LocalAppStrings.current.description) },
                         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp).height(100.dp),
                         maxLines = 3,
                         leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
@@ -122,7 +122,7 @@ fun AddExpenseScreen(
                     value = category,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Categoría") },
+                    label = { Text(LocalAppStrings.current.category) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory) },
                     colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                     modifier = Modifier.menuAnchor().fillMaxWidth()
@@ -207,7 +207,7 @@ fun AddExpenseScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Guardar Gasto")
+                Text(LocalAppStrings.current.save)
             }
             
             Spacer(modifier = Modifier.height(8.dp))
@@ -215,7 +215,7 @@ fun AddExpenseScreen(
                 onClick = onNavigateBack,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Cancelar")
+                Text(LocalAppStrings.current.cancel)
             }
                 }
             }

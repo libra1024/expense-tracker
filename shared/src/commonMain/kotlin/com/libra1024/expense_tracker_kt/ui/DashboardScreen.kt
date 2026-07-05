@@ -2,6 +2,7 @@ package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.layout.*
 import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
+import com.libra1024.expense_tracker_kt.ui.components.TrafficLightCalendar
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -33,52 +34,32 @@ fun DashboardScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var isRangeMode by remember { mutableStateOf(false) }
 
-    val datePickerState = rememberDatePickerState()
-    val dateRangePickerState = rememberDateRangePickerState()
+    val dailyLimit by expenseService.dailyLimit.collectAsState()
+    val allExpenses by expenseService.expenses.collectAsState()
 
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (isRangeMode) {
-                        dateRangePickerState.selectedStartDateMillis?.let { startMillis ->
-                            val endMillis = dateRangePickerState.selectedEndDateMillis ?: startMillis
-                            dateFilter = "2026-07-${(startMillis / 86400000 % 31 + 1).toString().padStart(2, '0')}" // MOCK
-                            endDateFilter = "2026-07-${(endMillis / 86400000 % 31 + 1).toString().padStart(2, '0')}" // MOCK
-                        }
-                    } else {
-                        datePickerState.selectedDateMillis?.let { millis ->
-                            dateFilter = "2026-07-${(millis / 86400000 % 31 + 1).toString().padStart(2, '0')}" // MOCK
-                            endDateFilter = null
+        Dialog(onDismissRequest = { showDatePicker = false }) {
+            Card(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    TrafficLightCalendar(
+                        allExpenses = allExpenses,
+                        dailyLimit = dailyLimit,
+                        isRangeMode = isRangeMode,
+                        onRangeModeChange = { isRangeMode = it },
+                        startDate = dateFilter,
+                        endDate = endDateFilter,
+                        onStartDateChange = { dateFilter = it },
+                        onEndDateChange = { endDateFilter = it }
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = { showDatePicker = false }) {
+                            Text(LocalAppStrings.current.ok)
                         }
                     }
-                    showDatePicker = false
-                }) { Text("Aceptar") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") }
-            }
-        ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
-                    Text("Modo Rango:", modifier = Modifier.padding(end = 8.dp))
-                    Switch(
-                        checked = isRangeMode,
-                        onCheckedChange = { isRangeMode = it }
-                    )
-                }
-                if (isRangeMode) {
-                    DateRangePicker(
-                        state = dateRangePickerState,
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    DatePicker(
-                        state = datePickerState,
-                        modifier = Modifier.weight(1f)
-                    )
                 }
             }
         }
@@ -91,7 +72,7 @@ fun DashboardScreen(
     Scaffold(
         topBar = { 
             TopAppBar(
-                title = { Text("Mis Gastos") },
+                title = { Text(LocalAppStrings.current.myExpenses) },
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
                         Icon(Icons.Default.Menu, contentDescription = "Menu")
@@ -116,10 +97,10 @@ fun DashboardScreen(
                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                 ) {
                     OutlinedTextField(
-                        value = categoryFilter ?: "Todas",
+                        value = categoryFilter ?: LocalAppStrings.current.all,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Categoría") },
+                        label = { Text(LocalAppStrings.current.category) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory) },
                         colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                         modifier = Modifier.menuAnchor()
@@ -132,7 +113,7 @@ fun DashboardScreen(
                     ) {
                         filterOptions.forEach { selectionOption ->
                             DropdownMenuItem(
-                                text = { Text(selectionOption ?: "Todas") },
+                                text = { Text(selectionOption ?: LocalAppStrings.current.all) },
                                 onClick = {
                                     categoryFilter = selectionOption
                                     expandedCategory = false
@@ -144,10 +125,10 @@ fun DashboardScreen(
                 
                 Box(modifier = Modifier.weight(1f)) {
                     OutlinedTextField(
-                        value = if (dateFilter != null && endDateFilter != null) "$dateFilter - $endDateFilter" else dateFilter ?: "Todas",
+                        value = if (dateFilter != null && endDateFilter != null) "$dateFilter - $endDateFilter" else dateFilter ?: LocalAppStrings.current.all,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Fecha") },
+                        label = { Text(LocalAppStrings.current.date) },
                         trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = "Seleccionar fecha") },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
@@ -163,7 +144,7 @@ fun DashboardScreen(
             }
 
             if (expenses.isEmpty()) {
-                Text("No tienes gastos registrados con este filtro.")
+                Text(LocalAppStrings.current.noExpensesFlt)
             } else {
                 LazyColumn {
                     items(items = expenses, key = { it.id }) { expense ->

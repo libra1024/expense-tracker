@@ -43,7 +43,7 @@ fun CalendarScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Calendario") },
+                title = { Text(LocalAppStrings.current.calendar) },
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
                         Icon(Icons.Default.Menu, contentDescription = "Menu")
@@ -68,14 +68,14 @@ fun CalendarScreen(
                 val headerText = if (isRangeMode && endDate != null) {
                     val s = minOf(startDate!!, endDate!!)
                     val e = maxOf(startDate!!, endDate!!)
-                    "Gastos del $s al $e"
+                    LocalAppStrings.current.expensesFromTo(s, e)
                 } else {
-                    "Gastos del $startDate"
+                    LocalAppStrings.current.expensesOf(startDate!!)
                 }
                 
                 Text(headerText, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
                 if (expenses.isEmpty()) {
-                    Text("No hay gastos registrados en esta fecha.")
+                    Text(LocalAppStrings.current.noExpensesDate)
                 } else {
                     LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         items(items = expenses, key = { it.id }) { expense ->
@@ -84,7 +84,7 @@ fun CalendarScreen(
                     }
                 }
             } else {
-                Text("Selecciona ${if (isRangeMode) "un rango de fechas" else "una fecha"} para ver los gastos.")
+                Text(LocalAppStrings.current.selectDateToView)
             }
         }
     }

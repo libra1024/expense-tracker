@@ -23,7 +23,7 @@ fun ExpenseDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Detalle de Gasto") },
+                title = { Text(LocalAppStrings.current.expenseDetail) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, contentDescription = "Atrás")
@@ -77,9 +77,9 @@ fun ExpenseDetailScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                 ) {
                     Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-                        DetailRow(label = "Descripción", value = expense.description)
+                        DetailRow(label = LocalAppStrings.current.description, value = expense.description)
                         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                        DetailRow(label = "Fecha", value = expense.date)
+                        DetailRow(label = LocalAppStrings.current.date, value = expense.date)
                         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                         DetailRow(label = "Método de Pago", value = expense.paymentMethod)
                     }

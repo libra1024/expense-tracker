@@ -1,0 +1,19 @@
+package com.libra1024.expense_tracker_kt.util
+
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+
+fun stringToEpoch(dateString: String?): Long? {
+    if (dateString == null) return null
+    return try {
+        LocalDate.parse(dateString).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
+    } catch (e: Exception) { null }
+}
+
+fun epochToString(epoch: Long?): String? {
+    if (epoch == null) return null
+    return Instant.fromEpochMilliseconds(epoch).toLocalDateTime(TimeZone.UTC).date.toString()
+}

@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=Expensetrackerkt
+PRODUCT_BUNDLE_IDENTIFIER=com.libra1024.expense_tracker_kt.Expensetrackerkt$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0

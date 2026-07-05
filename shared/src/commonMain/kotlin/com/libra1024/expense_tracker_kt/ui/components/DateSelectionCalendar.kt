@@ -11,6 +11,9 @@ import com.libra1024.expense_tracker_kt.util.stringToEpoch
 import com.libra1024.expense_tracker_kt.util.epochToString
 import com.libra1024.expense_tracker_kt.util.getCurrentYearAndMonth
 import com.libra1024.expense_tracker_kt.util.isDateWithinOrBeforeCurrentMonth
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,15 +29,22 @@ fun DateSelectionCalendar(
     val currentOnEndDateChange by rememberUpdatedState(onEndDateChange)
     val currentOnRangeModeChange by rememberUpdatedState(onRangeModeChange)
 
-    val selectableDates = remember {
+    val initialStart = stringToEpoch(startDate)
+    val initialEnd = stringToEpoch(endDate)
+
+    val selectableDates = remember(initialStart, initialEnd) {
         object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                return isDateWithinOrBeforeCurrentMonth(utcTimeMillis)
+                return isDateWithinOrBeforeCurrentMonth(utcTimeMillis) || 
+                       utcTimeMillis == initialStart || 
+                       utcTimeMillis == initialEnd
             }
 
             override fun isSelectableYear(year: Int): Boolean {
                 val (currentYear, _) = getCurrentYearAndMonth()
-                return year <= currentYear
+                val startYear = initialStart?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).year }
+                val endYear = initialEnd?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).year }
+                return year <= currentYear || year == startYear || year == endYear
             }
         }
     }

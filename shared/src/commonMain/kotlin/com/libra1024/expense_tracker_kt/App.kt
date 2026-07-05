@@ -1,19 +1,23 @@
 package com.libra1024.expense_tracker_kt
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.List
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
@@ -36,24 +40,41 @@ fun AppDrawer(
     closeDrawer: () -> Unit
 ) {
     ModalDrawerSheet {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(150.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.BottomStart
+        ) {
+            Text(
+                text = "Expense Tracker",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
         Spacer(Modifier.height(12.dp))
         NavigationDrawerItem(
-            icon = { Icon(Icons.Default.List, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.List, contentDescription = null) },
             label = { Text("Mis Gastos") },
             selected = currentRoute == "dashboard",
-            onClick = { navigateTo("dashboard"); closeDrawer() }
+            onClick = { navigateTo("dashboard"); closeDrawer() },
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
         NavigationDrawerItem(
-            icon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.DateRange, contentDescription = null) },
             label = { Text("Calendario") },
             selected = currentRoute == "calendar",
-            onClick = { navigateTo("calendar"); closeDrawer() }
+            onClick = { navigateTo("calendar"); closeDrawer() },
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
         NavigationDrawerItem(
-            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+            icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
             label = { Text("Ajustes") },
             selected = currentRoute == "settings",
-            onClick = { navigateTo("settings"); closeDrawer() }
+            onClick = { navigateTo("settings"); closeDrawer() },
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
         )
     }
 }

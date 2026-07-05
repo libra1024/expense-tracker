@@ -3,7 +3,7 @@ package com.libra1024.expense_tracker_kt.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
-import com.libra1024.expense_tracker_kt.ui.components.TrafficLightCalendar
+import com.libra1024.expense_tracker_kt.ui.components.DateSelectionCalendar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,9 +33,6 @@ fun CalendarScreen(
     var startDate by remember { mutableStateOf<String?>(null) }
     var endDate by remember { mutableStateOf<String?>(null) }
     
-    val dailyLimit by expenseService.dailyLimit.collectAsState()
-    val allExpenses by expenseService.expenses.collectAsState()
-    
     val expenses by remember(startDate, endDate) { 
         expenseService.observeExpensesFiltered(startDate = startDate, endDate = endDate) 
     }.collectAsState(initial = emptyList())
@@ -53,9 +50,7 @@ fun CalendarScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
-            TrafficLightCalendar(
-                allExpenses = allExpenses,
-                dailyLimit = dailyLimit,
+            DateSelectionCalendar(
                 isRangeMode = isRangeMode,
                 onRangeModeChange = { isRangeMode = it },
                 startDate = startDate,

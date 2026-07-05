@@ -17,7 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.service.ExpenseService
-import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,27 +37,38 @@ fun DashboardScreen(
 
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
-        Dialog(onDismissRequest = { showDatePicker = false }) {
-            Card(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    DateSelectionCalendar(
-                        isRangeMode = isRangeMode,
-                        onRangeModeChange = { isRangeMode = it },
-                        startDate = dateFilter,
-                        endDate = endDateFilter,
-                        onStartDateChange = { dateFilter = it },
-                        onEndDateChange = { endDateFilter = it }
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        TextButton(onClick = { showDatePicker = false }) {
-                            Text(LocalAppStrings.current.ok)
-                        }
-                    }
+        var tempStartDate by remember { mutableStateOf(dateFilter) }
+        var tempEndDate by remember { mutableStateOf(endDateFilter) }
+
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    dateFilter = tempStartDate
+                    endDateFilter = tempEndDate
+                    showDatePicker = false
+                }) {
+                    Text(LocalAppStrings.current.ok)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    dateFilter = null
+                    endDateFilter = null
+                    showDatePicker = false
+                }) {
+                    Text(LocalAppStrings.current.clear)
                 }
             }
+        ) {
+            DateSelectionCalendar(
+                isRangeMode = isRangeMode,
+                onRangeModeChange = { isRangeMode = it },
+                startDate = tempStartDate,
+                endDate = tempEndDate,
+                onStartDateChange = { tempStartDate = it },
+                onEndDateChange = { tempEndDate = it }
+            )
         }
     }
 
@@ -70,7 +82,7 @@ fun DashboardScreen(
                 title = { Text(LocalAppStrings.current.myExpenses) },
                 navigationIcon = {
                     IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu")
+                        Icon(Icons.Default.Menu, contentDescription = LocalAppStrings.current.menu)
                     }
                 }
             ) 
@@ -119,21 +131,24 @@ fun DashboardScreen(
                 }
                 
                 Box(modifier = Modifier.weight(1f)) {
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isPressed by interactionSource.collectIsPressedAsState()
+                    
+                    LaunchedEffect(isPressed) {
+                        if (isPressed) {
+                            showDatePicker = true
+                        }
+                    }
+
                     OutlinedTextField(
                         value = if (dateFilter != null && endDateFilter != null) "$dateFilter - $endDateFilter" else dateFilter ?: LocalAppStrings.current.all,
                         onValueChange = {},
                         readOnly = true,
                         label = { Text(LocalAppStrings.current.date) },
-                        trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = "Seleccionar fecha") },
+                        trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = LocalAppStrings.current.selectDate) },
                         modifier = Modifier.fillMaxWidth(),
+                        interactionSource = interactionSource,
                         colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
-                    )
-                    // Invisible overlay to capture clicks
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .background(Color.Transparent)
-                            .clickable { showDatePicker = true }
                     )
                 }
             }

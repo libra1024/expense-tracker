@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
 import com.libra1024.expense_tracker_kt.util.stringToEpoch
 import com.libra1024.expense_tracker_kt.util.epochToString
+import com.libra1024.expense_tracker_kt.util.getCurrentYearAndMonth
+import com.libra1024.expense_tracker_kt.util.isDateWithinOrBeforeCurrentMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,6 +25,19 @@ fun DateSelectionCalendar(
     val currentOnStartDateChange by rememberUpdatedState(onStartDateChange)
     val currentOnEndDateChange by rememberUpdatedState(onEndDateChange)
     val currentOnRangeModeChange by rememberUpdatedState(onRangeModeChange)
+
+    val selectableDates = remember {
+        object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                return isDateWithinOrBeforeCurrentMonth(utcTimeMillis)
+            }
+
+            override fun isSelectableYear(year: Int): Boolean {
+                val (currentYear, _) = getCurrentYearAndMonth()
+                return year <= currentYear
+            }
+        }
+    }
 
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
@@ -40,7 +55,9 @@ fun DateSelectionCalendar(
         if (isRangeMode) {
             val state = rememberDateRangePickerState(
                 initialSelectedStartDateMillis = stringToEpoch(startDate),
-                initialSelectedEndDateMillis = stringToEpoch(endDate)
+                initialSelectedEndDateMillis = stringToEpoch(endDate),
+                selectableDates = selectableDates,
+                initialDisplayMode = DisplayMode.Input
             )
             
             // Sync from state to parent
@@ -65,11 +82,13 @@ fun DateSelectionCalendar(
                 modifier = Modifier.fillMaxWidth(),
                 title = null,
                 headline = null,
-                showModeToggle = false
+                showModeToggle = true
             )
         } else {
             val state = rememberDatePickerState(
-                initialSelectedDateMillis = stringToEpoch(startDate)
+                initialSelectedDateMillis = stringToEpoch(startDate),
+                selectableDates = selectableDates,
+                initialDisplayMode = DisplayMode.Input
             )
             
             // Sync from state to parent
@@ -91,7 +110,7 @@ fun DateSelectionCalendar(
                 modifier = Modifier.fillMaxWidth(),
                 title = null,
                 headline = null,
-                showModeToggle = false
+                showModeToggle = true
             )
         }
     }

@@ -70,7 +70,7 @@ fun App() {
                     currentRoute = currentRoute,
                     navigateTo = { route ->
                         navController.navigate(route) {
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
+                            popUpTo("dashboard") { saveState = true }
                             launchSingleTop = true
                             restoreState = true
                         }

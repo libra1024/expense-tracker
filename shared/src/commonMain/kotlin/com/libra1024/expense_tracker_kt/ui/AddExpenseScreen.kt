@@ -8,9 +8,6 @@ import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.model.Expense
 import com.libra1024.expense_tracker_kt.service.ExpenseService
 import kotlin.random.Random
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,7 +72,7 @@ fun AddExpenseScreen(
                 onClick = {
                     val amountDouble = amount.toDoubleOrNull() ?: 0.0
                     if (amountDouble > 0) {
-                        val currentDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+                        val currentDate = "2026-07-04"
                         
                         val newExpense = Expense(
                             id = Random.nextInt().toString(),

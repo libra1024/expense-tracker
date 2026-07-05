@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -88,12 +89,30 @@ fun DashboardScreen(
             ) 
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNavigateToAddExpense) {
-                Text("+")
+            FloatingActionButton(
+                onClick = onNavigateToAddExpense,
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    focusedElevation = 0.dp,
+                    hoveredElevation = 0.dp
+                ),
+                containerColor = MaterialTheme.colorScheme.primary
+            ) {
+                Icon(Icons.Default.Add, contentDescription = LocalAppStrings.current.addExpense)
             }
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
+            val totalBalance = remember(expenses) { 
+                val sum = expenses.sumOf { it.amount }
+                kotlin.math.round(sum * 100.0) / 100.0
+            }
+            Text(
+                text = "$${totalBalance}",
+                style = MaterialTheme.typography.displayLarge,
+                modifier = Modifier.padding(bottom = 24.dp)
+            )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween

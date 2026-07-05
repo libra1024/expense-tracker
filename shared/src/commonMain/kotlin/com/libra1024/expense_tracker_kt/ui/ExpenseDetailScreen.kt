@@ -26,7 +26,7 @@ fun ExpenseDetailScreen(
                 title = { Text(LocalAppStrings.current.expenseDetail) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Default.ArrowBack, contentDescription = "Atrás")
+                        Icon(Icons.AutoMirrored.Default.ArrowBack, contentDescription = LocalAppStrings.current.back)
                     }
                 }
             )
@@ -34,7 +34,7 @@ fun ExpenseDetailScreen(
     ) { padding ->
         if (expense == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Gasto no encontrado.")
+                Text(LocalAppStrings.current.expenseNotFound)
             }
         } else {
             Column(
@@ -72,17 +72,12 @@ fun ExpenseDetailScreen(
                 
                 Spacer(modifier = Modifier.height(32.dp))
                 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
-                        DetailRow(label = LocalAppStrings.current.description, value = expense.description)
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                        DetailRow(label = LocalAppStrings.current.date, value = expense.date)
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                        DetailRow(label = "Método de Pago", value = expense.paymentMethod)
-                    }
+                Column(modifier = Modifier.fillMaxWidth().padding(32.dp)) {
+                    DetailRow(label = LocalAppStrings.current.description, value = expense.description)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    DetailRow(label = LocalAppStrings.current.date, value = expense.date)
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    DetailRow(label = LocalAppStrings.current.paymentMethod, value = expense.paymentMethod)
                 }
             }
         }

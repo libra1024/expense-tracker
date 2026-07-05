@@ -35,7 +35,10 @@ data class AppStrings(
     val prevMonth: String = "Mes anterior",
     val nextMonth: String = "Mes siguiente",
     val expensesFromTo: (String, String) -> String = { s, e -> "Gastos del \$s al \$e" },
-    val expensesOf: (String) -> String = { d -> "Gastos del \$d" }
+    val expensesOf: (String) -> String = { d -> "Gastos del $d" },
+    val back: String = "Atrás",
+    val expenseNotFound: String = "Gasto no encontrado.",
+    val paymentMethod: String = "Método de Pago"
 )
 
 val esStrings = AppStrings()
@@ -72,8 +75,11 @@ val enStrings = AppStrings(
     darkTheme = "Dark",
     prevMonth = "Previous Month",
     nextMonth = "Next Month",
-    expensesFromTo = { s, e -> "Expenses from \$s to \$e" },
-    expensesOf = { d -> "Expenses of \$d" }
+    expensesFromTo = { s, e -> "Expenses from $s to $e" },
+    expensesOf = { d -> "Expenses of $d" },
+    back = "Back",
+    expenseNotFound = "Expense not found.",
+    paymentMethod = "Payment Method"
 )
 
 fun getStrings(language: String): AppStrings {

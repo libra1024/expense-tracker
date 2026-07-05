@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DateRange
-import androidx.compose.material.icons.rounded.List
+import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -33,6 +33,7 @@ import com.libra1024.expense_tracker_kt.ui.AddExpenseScreen
 import com.libra1024.expense_tracker_kt.ui.CalendarScreen
 import com.libra1024.expense_tracker_kt.ui.DashboardScreen
 import com.libra1024.expense_tracker_kt.ui.SettingsScreen
+import com.libra1024.expense_tracker_kt.ui.ExpenseDetailScreen
 import com.libra1024.expense_tracker_kt.ui.theme.AppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -60,7 +61,7 @@ fun AppDrawer(
         }
         Spacer(Modifier.height(12.dp))
         NavigationDrawerItem(
-            icon = { Icon(Icons.Rounded.List, contentDescription = null) },
+            icon = { Icon(Icons.AutoMirrored.Rounded.List, contentDescription = null) },
             label = { Text("Mis Gastos") },
             selected = currentRoute == "dashboard",
             onClick = { navigateTo("dashboard"); closeDrawer() },
@@ -88,6 +89,7 @@ fun App() {
     val navController = rememberNavController()
     val expenseService = remember { ExpenseService() }
     val appTheme by expenseService.appTheme.collectAsState()
+    val appLanguage by expenseService.appLanguage.collectAsState()
 
     val darkTheme = when (appTheme) {
         "Oscuro" -> true
@@ -153,7 +155,16 @@ fun App() {
                         DashboardScreen(
                             expenseService = expenseService,
                             onNavigateToAddExpense = { navController.navigate("add_expense") },
+                            onNavigateToDetail = { id -> navController.navigate("expense_detail/$id") },
                             onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
+                        )
+                    }
+                    composable("expense_detail/{id}") { backStackEntry ->
+                        val id = backStackEntry.arguments?.getString("id")
+                        val expense = id?.let { expenseService.getExpenseById(it) }
+                        ExpenseDetailScreen(
+                            expense = expense,
+                            onNavigateBack = { navController.popBackStack() }
                         )
                     }
                     composable("add_expense") {
@@ -171,10 +182,14 @@ fun App() {
                     composable("settings") {
                         val dailyLimit by expenseService.dailyLimit.collectAsState()
                         SettingsScreen(
-                            appTheme = appTheme,
+                            currentTheme = appTheme,
                             dailyLimit = dailyLimit,
-                            onThemeChange = { expenseService.setTheme(it) },
-                            onDailyLimitChange = { expenseService.setDailyLimit(it) },
+                            currentLanguage = appLanguage,
+                            onApplySettings = { newTheme, newLimit, newLanguage ->
+                                expenseService.setTheme(newTheme)
+                                expenseService.setDailyLimit(newLimit)
+                                expenseService.setLanguage(newLanguage)
+                            },
                             onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
                         )
                     }

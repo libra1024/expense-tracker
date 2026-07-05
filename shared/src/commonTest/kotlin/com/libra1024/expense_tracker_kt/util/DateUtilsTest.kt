@@ -34,4 +34,18 @@ class DateUtilsTest {
     fun testNullEpoch_returnsNull() {
         assertNull(epochToString(null))
     }
+
+    @kotlin.test.Test
+    fun testIsDateWithinOrBeforeCurrentMonth() {
+        // We use relative timestamps to test logic without needing a mock clock.
+        val todayEpoch = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+        
+        // A year ago should definitely be selectable
+        val oneYearAgo = todayEpoch - (365L * 24 * 60 * 60 * 1000)
+        kotlin.test.assertTrue(isDateWithinOrBeforeCurrentMonth(oneYearAgo))
+        
+        // A year from now should definitely not be selectable
+        val oneYearFuture = todayEpoch + (365L * 24 * 60 * 60 * 1000)
+        kotlin.test.assertFalse(isDateWithinOrBeforeCurrentMonth(oneYearFuture))
+    }
 }

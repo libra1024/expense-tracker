@@ -2,7 +2,7 @@ package com.libra1024.expense_tracker_kt.ui
 
 import androidx.compose.foundation.layout.*
 import com.libra1024.expense_tracker_kt.ui.components.ExpenseCard
-import com.libra1024.expense_tracker_kt.ui.components.TrafficLightCalendar
+import com.libra1024.expense_tracker_kt.ui.components.DateSelectionCalendar
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -34,17 +34,12 @@ fun DashboardScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var isRangeMode by remember { mutableStateOf(false) }
 
-    val dailyLimit by expenseService.dailyLimit.collectAsState()
-    val allExpenses by expenseService.expenses.collectAsState()
-
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
         Dialog(onDismissRequest = { showDatePicker = false }) {
             Card(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    TrafficLightCalendar(
-                        allExpenses = allExpenses,
-                        dailyLimit = dailyLimit,
+                    DateSelectionCalendar(
                         isRangeMode = isRangeMode,
                         onRangeModeChange = { isRangeMode = it },
                         startDate = dateFilter,

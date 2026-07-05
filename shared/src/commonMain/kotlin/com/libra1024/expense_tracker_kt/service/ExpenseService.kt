@@ -8,16 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 
 class ExpenseService {
-    // Mock Data Initializer
-    private val initialMockData = listOf(
-        Expense(id = "1", amount = 15.50, category = "Comida", description = "Almuerzo", date = "2026-07-04", paymentMethod = "Efectivo"),
-        Expense(id = "2", amount = 45.00, category = "Transporte", description = "Gasolina", date = "2026-07-04", paymentMethod = "Tarjeta"),
-        Expense(id = "3", amount = 120.00, category = "Entretenimiento", description = "Cine", date = "2026-07-03", paymentMethod = "Tarjeta"),
-        Expense(id = "4", amount = 5.00, category = "Comida", description = "Café", date = "2026-07-03", paymentMethod = "Efectivo"),
-        Expense(id = "5", amount = 80.00, category = "Compras", description = "Ropa", date = "2026-07-01", paymentMethod = "Tarjeta")
-    )
-
-    private val _expenses = MutableStateFlow<List<Expense>>(initialMockData)
+    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
     val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
 
     private val _categories = MutableStateFlow<List<String>>(listOf("Comida", "Transporte", "Entretenimiento", "Compras"))

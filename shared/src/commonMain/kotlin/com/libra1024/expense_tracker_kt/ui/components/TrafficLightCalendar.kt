@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.model.Expense
+import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -43,6 +44,7 @@ val monthNames = listOf(
     "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrafficLightCalendar(
     allExpenses: List<Expense>,
@@ -61,39 +63,67 @@ fun TrafficLightCalendar(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = {
-                if (currentMonth == 1) {
-                    currentMonth = 12
-                    currentYear--
-                } else {
-                    currentMonth--
+            var expandedMonth by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(
+                expanded = expandedMonth,
+                onExpandedChange = { expandedMonth = !expandedMonth },
+                modifier = Modifier.weight(1f).padding(end = 4.dp)
+            ) {
+                OutlinedTextField(
+                    value = monthNames[currentMonth - 1],
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedMonth) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedMonth,
+                    onDismissRequest = { expandedMonth = false }
+                ) {
+                    monthNames.forEachIndexed { index, name ->
+                        DropdownMenuItem(
+                            text = { Text(name) },
+                            onClick = { currentMonth = index + 1; expandedMonth = false }
+                        )
+                    }
                 }
-            }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Mes anterior")
             }
-            
-            Text(
-                text = "${monthNames[currentMonth - 1]} $currentYear",
-                style = MaterialTheme.typography.titleMedium
-            )
-            
-            IconButton(onClick = {
-                if (currentMonth == 12) {
-                    currentMonth = 1
-                    currentYear++
-                } else {
-                    currentMonth++
+
+            var expandedYear by remember { mutableStateOf(false) }
+            val yearRange = (today.year - 5)..(today.year + 5)
+            ExposedDropdownMenuBox(
+                expanded = expandedYear,
+                onExpandedChange = { expandedYear = !expandedYear },
+                modifier = Modifier.weight(1f).padding(start = 4.dp)
+            ) {
+                OutlinedTextField(
+                    value = currentYear.toString(),
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedYear) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedYear,
+                    onDismissRequest = { expandedYear = false }
+                ) {
+                    yearRange.forEach { year ->
+                        DropdownMenuItem(
+                            text = { Text(year.toString()) },
+                            onClick = { currentYear = year; expandedYear = false }
+                        )
+                    }
                 }
-            }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Mes siguiente")
             }
         }
         
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
-            Text("Modo Rango:", modifier = Modifier.padding(end = 8.dp))
+            Text(LocalAppStrings.current.rangeMode, modifier = Modifier.padding(end = 8.dp))
             Switch(
                 checked = isRangeMode,
                 onCheckedChange = { 
@@ -113,15 +143,19 @@ fun TrafficLightCalendar(
         
         LazyVerticalGrid(
             columns = GridCells.Fixed(7), 
-            modifier = Modifier.fillMaxWidth().height(300.dp).padding(bottom = 16.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp).padding(bottom = 16.dp)
         ) {
             items(listOf("L", "M", "X", "J", "V", "S", "D")) { dayName ->
-                Text(
-                    text = dayName, 
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium
-                )
+                Box(
+                    modifier = Modifier.padding(4.dp).aspectRatio(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = dayName, 
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
             
             items(totalCells) { index ->

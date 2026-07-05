@@ -14,15 +14,16 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    appTheme: String,
+    currentTheme: String,
     dailyLimit: Double,
-    onThemeChange: (String) -> Unit,
-    onDailyLimitChange: (Double) -> Unit,
+    currentLanguage: String,
+    onApplySettings: (String, Double, String) -> Unit,
     onOpenDrawer: () -> Unit
 ) {
     var limitInput by remember { mutableStateOf(dailyLimit.toString().removeSuffix(".0")) }
-    var selectedLanguage by remember { mutableStateOf("es") }
+    var selectedLanguage by remember { mutableStateOf(currentLanguage) }
     var expandedLanguage by remember { mutableStateOf(false) }
+    var selectedTheme by remember { mutableStateOf(currentTheme) }
 
     Scaffold(
         topBar = {
@@ -75,7 +76,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             ) {
                 OutlinedTextField(
-                    value = appTheme,
+                    value = selectedTheme,
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTheme) },
@@ -89,7 +90,7 @@ fun SettingsScreen(
                     listOf("Sistema", "Claro", "Oscuro").forEach { theme ->
                         DropdownMenuItem(
                             text = { Text(theme) },
-                            onClick = { onThemeChange(theme); expandedTheme = false }
+                            onClick = { selectedTheme = theme; expandedTheme = false }
                         )
                     }
                 }
@@ -98,16 +99,22 @@ fun SettingsScreen(
             Text("Meta de Ahorro", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
             OutlinedTextField(
                 value = limitInput,
-                onValueChange = { newValue ->
-                    limitInput = newValue
-                    newValue.toDoubleOrNull()?.let { limit -> 
-                        if (limit >= 0) onDailyLimitChange(limit) 
-                    }
-                },
+                onValueChange = { limitInput = it },
                 label = { Text("Límite Diario ($)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             )
+
+            Button(
+                onClick = { 
+                    val limit = limitInput.toDoubleOrNull()?.takeIf { it >= 0 } ?: dailyLimit
+                    limitInput = limit.toString().removeSuffix(".0")
+                    onApplySettings(selectedTheme, limit, selectedLanguage) 
+                },
+                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+            ) {
+                Text("Aplicar Cambios")
+            }
 
             Button(
                 onClick = { /* Placeholder for Google Login */ },

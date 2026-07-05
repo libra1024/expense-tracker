@@ -1,5 +1,8 @@
 package com.libra1024.expense_tracker_kt
 
+import platform.Foundation.NSLocale
+import platform.Foundation.currentLocale
+import platform.Foundation.languageCode
 import platform.UIKit.UIDevice
 
 class IOSPlatform: Platform {
@@ -7,3 +10,7 @@ class IOSPlatform: Platform {
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()
+
+actual fun getPlatformLanguage(): String {
+    return NSLocale.currentLocale.languageCode ?: "es"
+}

@@ -1,5 +1,6 @@
 package com.libra1024.expense_tracker_kt.service
 
+import com.libra1024.expense_tracker_kt.getPlatformLanguage
 import com.libra1024.expense_tracker_kt.model.Expense
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,7 @@ class ExpenseService {
     private val _dailyLimit = MutableStateFlow<Double>(50.0) // Default $50/day
     val dailyLimit: StateFlow<Double> = _dailyLimit.asStateFlow()
 
-    private val _appLanguage = MutableStateFlow<String>("es")
+    private val _appLanguage = MutableStateFlow<String>(getPlatformLanguage())
     val appLanguage: StateFlow<String> = _appLanguage.asStateFlow()
 
     fun setLanguage(language: String) {

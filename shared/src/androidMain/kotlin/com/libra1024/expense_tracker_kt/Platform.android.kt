@@ -7,3 +7,7 @@ class AndroidPlatform : Platform {
 }
 
 actual fun getPlatform(): Platform = AndroidPlatform()
+
+actual fun getPlatformLanguage(): String {
+    return java.util.Locale.getDefault().language
+}

@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.service.ExpenseService
 import androidx.compose.ui.window.Dialog
-import com.libra1024.expense_tracker_kt.ui.components.TrafficLightCalendar
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
@@ -31,48 +31,53 @@ fun DashboardScreen(
     var expandedCategory by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var isRangeMode by remember { mutableStateOf(false) }
-    var tempStartDate by remember { mutableStateOf<String?>(null) }
-    var tempEndDate by remember { mutableStateOf<String?>(null) }
 
-    val dailyLimit by expenseService.dailyLimit.collectAsState()
-    val allExpenses by expenseService.expenses.collectAsState()
+    val datePickerState = rememberDatePickerState()
+    val dateRangePickerState = rememberDateRangePickerState()
 
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
-        Dialog(onDismissRequest = { showDatePicker = false }) {
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.padding(16.dp).fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Seleccionar Fecha", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 16.dp))
-                    TrafficLightCalendar(
-                        allExpenses = allExpenses,
-                        dailyLimit = dailyLimit,
-                        isRangeMode = isRangeMode,
-                        onRangeModeChange = { isRangeMode = it },
-                        startDate = tempStartDate,
-                        endDate = tempEndDate,
-                        onStartDateChange = { tempStartDate = it },
-                        onEndDateChange = { tempEndDate = it }
-                    )
-                    Row(
-                        horizontalArrangement = Arrangement.End,
-                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
-                    ) {
-                        TextButton(onClick = { showDatePicker = false }) {
-                            Text("Cancelar")
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (isRangeMode) {
+                        dateRangePickerState.selectedStartDateMillis?.let { startMillis ->
+                            val endMillis = dateRangePickerState.selectedEndDateMillis ?: startMillis
+                            dateFilter = "2026-07-${(startMillis / 86400000 % 31 + 1).toString().padStart(2, '0')}" // MOCK
+                            endDateFilter = "2026-07-${(endMillis / 86400000 % 31 + 1).toString().padStart(2, '0')}" // MOCK
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        TextButton(onClick = {
-                            dateFilter = tempStartDate
-                            endDateFilter = tempEndDate
-                            showDatePicker = false
-                        }) {
-                            Text("Aceptar")
+                    } else {
+                        datePickerState.selectedDateMillis?.let { millis ->
+                            dateFilter = "2026-07-${(millis / 86400000 % 31 + 1).toString().padStart(2, '0')}" // MOCK
+                            endDateFilter = null
                         }
                     }
+                    showDatePicker = false
+                }) { Text("Aceptar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text("Cancelar") }
+            }
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
+                    Text("Modo Rango:", modifier = Modifier.padding(end = 8.dp))
+                    Switch(
+                        checked = isRangeMode,
+                        onCheckedChange = { isRangeMode = it }
+                    )
+                }
+                if (isRangeMode) {
+                    DateRangePicker(
+                        state = dateRangePickerState,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    DatePicker(
+                        state = datePickerState,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }

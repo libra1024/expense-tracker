@@ -119,16 +119,16 @@ fun SettingsScreen(
             }
 
             Button(
-                onClick = { /* Placeholder for Google Login */ },
+                onClick = { /* Placeholder */ },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
             ) {
                 Text("Iniciar sesión con Google")
             }
 
             Button(
-                onClick = { /* Placeholder for Google Sheets Sync */ },
+                onClick = { /* Placeholder */ },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = false // Disabled until login is implemented
+                enabled = false
             ) {
                 Text("Sincronizar con Google Sheets")
             }

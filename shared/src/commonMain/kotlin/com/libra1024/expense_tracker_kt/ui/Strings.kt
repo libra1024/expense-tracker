@@ -38,7 +38,15 @@ data class AppStrings(
     val expensesOf: (String) -> String = { d -> "Gastos del $d" },
     val back: String = "Atrás",
     val expenseNotFound: String = "Gasto no encontrado.",
-    val paymentMethod: String = "Método de Pago"
+    val paymentMethod: String = "Método de Pago",
+    val defaultCategoryFood: String = "Comida",
+    val defaultCategoryTransport: String = "Transporte",
+    val defaultCategoryEntertainment: String = "Entretenimiento",
+    val defaultCategoryShopping: String = "Compras",
+    val pmCash: String = "Efectivo",
+    val pmDebitCard: String = "Tarjeta de Débito",
+    val pmCreditCard: String = "Tarjeta de Crédito",
+    val pmTransfer: String = "Transferencia"
 )
 
 val esStrings = AppStrings()
@@ -79,7 +87,15 @@ val enStrings = AppStrings(
     expensesOf = { d -> "Expenses of $d" },
     back = "Back",
     expenseNotFound = "Expense not found.",
-    paymentMethod = "Payment Method"
+    paymentMethod = "Payment Method",
+    defaultCategoryFood = "Food",
+    defaultCategoryTransport = "Transport",
+    defaultCategoryEntertainment = "Entertainment",
+    defaultCategoryShopping = "Shopping",
+    pmCash = "Cash",
+    pmDebitCard = "Debit Card",
+    pmCreditCard = "Credit Card",
+    pmTransfer = "Transfer"
 )
 
 fun getStrings(language: String): AppStrings {

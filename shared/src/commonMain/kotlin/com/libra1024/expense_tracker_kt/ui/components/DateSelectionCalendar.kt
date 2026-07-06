@@ -10,9 +10,9 @@ import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
 import com.libra1024.expense_tracker_kt.util.stringToEpoch
 import com.libra1024.expense_tracker_kt.util.epochToString
 import com.libra1024.expense_tracker_kt.util.getCurrentYearAndMonth
-import com.libra1024.expense_tracker_kt.util.isDateWithinOrBeforeCurrentMonth
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,16 +32,25 @@ fun DateSelectionCalendar(
     val initialStart = stringToEpoch(startDate)
     val initialEnd = stringToEpoch(endDate)
 
-    val selectableDates = remember(initialStart, initialEnd) {
+    val currentMonthMaxMillis = remember {
+        val (year, month) = getCurrentYearAndMonth()
+        val nextMonth = if (month == 12) 1 else month + 1
+        val nextMonthYear = if (month == 12) year + 1 else year
+        // First day of next month, at start of day UTC minus 1ms
+        kotlinx.datetime.LocalDate(nextMonthYear, nextMonth, 1).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds() - 1
+    }
+    
+    val currentYear = remember { getCurrentYearAndMonth().first }
+    
+    val selectableDates = remember(initialStart, initialEnd, currentMonthMaxMillis, currentYear) {
         object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                return isDateWithinOrBeforeCurrentMonth(utcTimeMillis) || 
+                return utcTimeMillis <= currentMonthMaxMillis || 
                        utcTimeMillis == initialStart || 
                        utcTimeMillis == initialEnd
             }
 
             override fun isSelectableYear(year: Int): Boolean {
-                val (currentYear, _) = getCurrentYearAndMonth()
                 val startYear = initialStart?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).year }
                 val endYear = initialEnd?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).year }
                 return year <= currentYear || year == startYear || year == endYear

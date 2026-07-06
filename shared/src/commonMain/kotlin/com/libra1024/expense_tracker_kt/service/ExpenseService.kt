@@ -1,6 +1,7 @@
 package com.libra1024.expense_tracker_kt.service
 
 import com.libra1024.expense_tracker_kt.getPlatformLanguage
+import com.libra1024.expense_tracker_kt.model.AppTheme
 import com.libra1024.expense_tracker_kt.model.Expense
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +19,8 @@ class ExpenseService {
     private val _paymentMethods = MutableStateFlow<List<String>>(listOf("Efectivo", "Tarjeta", "Transferencia"))
     val paymentMethods: StateFlow<List<String>> = _paymentMethods.asStateFlow()
 
-    private val _appTheme = MutableStateFlow<String>("Sistema")
-    val appTheme: StateFlow<String> = _appTheme.asStateFlow()
+    private val _appTheme = MutableStateFlow<AppTheme>(AppTheme.SYSTEM)
+    val appTheme: StateFlow<AppTheme> = _appTheme.asStateFlow()
 
     private val _dailyLimit = MutableStateFlow<Double>(50.0) // Default $50/day
     val dailyLimit: StateFlow<Double> = _dailyLimit.asStateFlow()
@@ -53,7 +54,7 @@ class ExpenseService {
         }
     }
 
-    fun setTheme(theme: String) {
+    fun setTheme(theme: AppTheme) {
         _appTheme.value = theme
     }
 

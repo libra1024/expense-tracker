@@ -37,6 +37,25 @@ class ExpenseService {
     val paymentMethods: StateFlow<List<String>> = _paymentMethods.asStateFlow()
 
 
+    init {
+        val mockData = mutableListOf<Expense>()
+        val dates = listOf("2026-06-15", "2026-06-20", "2026-06-28", "2026-07-02", "2026-07-05")
+        val amounts = listOf(15.5, 30.0, 120.0, 8.75, 45.0)
+        
+        for (i in dates.indices) {
+            mockData.add(
+                Expense(
+                    id = "mock_${i}",
+                    amount = amounts[i],
+                    category = _categories.value[i % _categories.value.size],
+                    description = "Mock expense ${i}",
+                    date = dates[i],
+                    paymentMethod = _paymentMethods.value[i % _paymentMethods.value.size]
+                )
+            )
+        }
+        _expenses.value = mockData
+    }
 
     private val _appTheme = MutableStateFlow<AppTheme>(AppTheme.SYSTEM)
     val appTheme: StateFlow<AppTheme> = _appTheme.asStateFlow()

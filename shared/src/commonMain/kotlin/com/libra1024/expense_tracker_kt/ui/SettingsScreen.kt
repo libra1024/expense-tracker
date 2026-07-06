@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.libra1024.expense_tracker_kt.model.AppLanguage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,7 +22,10 @@ fun SettingsScreen(
     onOpenDrawer: () -> Unit
 ) {
     var limitInput by remember { mutableStateOf(dailyLimit.toString().removeSuffix(".0")) }
-    var selectedLanguage by remember { mutableStateOf(currentLanguage) }
+    
+    val initialLanguage = if (currentLanguage.lowercase().startsWith("en")) AppLanguage.ENGLISH else AppLanguage.SPANISH
+    var selectedLanguage by remember { mutableStateOf(initialLanguage) }
+    
     var expandedLanguage by remember { mutableStateOf(false) }
     var selectedTheme by remember { mutableStateOf(currentTheme) }
 
@@ -46,7 +50,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             ) {
                 OutlinedTextField(
-                    value = if (selectedLanguage == "es") "Español" else "Inglés",
+                    value = selectedLanguage.nativeName,
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedLanguage) },
@@ -57,14 +61,12 @@ fun SettingsScreen(
                     expanded = expandedLanguage,
                     onDismissRequest = { expandedLanguage = false }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("Español") },
-                        onClick = { selectedLanguage = "es"; expandedLanguage = false }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Inglés") },
-                        onClick = { selectedLanguage = "en"; expandedLanguage = false }
-                    )
+                    AppLanguage.entries.forEach { lang ->
+                        DropdownMenuItem(
+                            text = { Text(lang.nativeName) },
+                            onClick = { selectedLanguage = lang; expandedLanguage = false }
+                        )
+                    }
                 }
             }
 
@@ -109,7 +111,7 @@ fun SettingsScreen(
                 onClick = { 
                     val limit = limitInput.toDoubleOrNull()?.takeIf { it >= 0 } ?: dailyLimit
                     limitInput = limit.toString().removeSuffix(".0")
-                    onApplySettings(selectedTheme, limit, selectedLanguage) 
+                    onApplySettings(selectedTheme, limit, selectedLanguage.code) 
                 },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             ) {

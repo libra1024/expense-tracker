@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 
-class ExpenseService {
+class ExpenseService(useMockData: Boolean = true) {
     private val initialStrings = getStrings(getPlatformLanguage())
 
     private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
@@ -38,23 +38,25 @@ class ExpenseService {
 
 
     init {
-        val mockData = mutableListOf<Expense>()
-        val dates = listOf("2026-06-15", "2026-06-20", "2026-06-28", "2026-07-02", "2026-07-05")
-        val amounts = listOf(15.5, 30.0, 120.0, 8.75, 45.0)
-        
-        for (i in dates.indices) {
-            mockData.add(
-                Expense(
-                    id = "mock_${i}",
-                    amount = amounts[i],
-                    category = _categories.value[i % _categories.value.size],
-                    description = "Mock expense ${i}",
-                    date = dates[i],
-                    paymentMethod = _paymentMethods.value[i % _paymentMethods.value.size]
+        if (useMockData) {
+            val mockData = mutableListOf<Expense>()
+            val dates = listOf("2026-06-15", "2026-06-20", "2026-06-28", "2026-07-02", "2026-07-05")
+            val amounts = listOf(15.5, 30.0, 120.0, 8.75, 45.0)
+            
+            for (i in dates.indices) {
+                mockData.add(
+                    Expense(
+                        id = "mock_${i}",
+                        amount = amounts[i],
+                        category = _categories.value[i % _categories.value.size],
+                        description = "Mock expense ${i}",
+                        date = dates[i],
+                        paymentMethod = _paymentMethods.value[i % _paymentMethods.value.size]
+                    )
                 )
-            )
+            }
+            _expenses.value = mockData
         }
-        _expenses.value = mockData
     }
 
     private val _appTheme = MutableStateFlow<AppTheme>(AppTheme.SYSTEM)

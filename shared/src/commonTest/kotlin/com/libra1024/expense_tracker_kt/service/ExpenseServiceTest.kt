@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class ExpenseServiceTest {
     @Test
     fun testAddAndGetExpenses() {
-        val service = ExpenseService()
+        val service = ExpenseService(useMockData = false)
         // Out of order dates
         service.addExpense(Expense("1", 100.0, "Comida", "Almuerzo", "2026-07-04"))
         service.addExpense(Expense("2", 150.0, "Transporte", "Taxi", "2026-07-06"))
@@ -24,7 +24,7 @@ class ExpenseServiceTest {
 
     @Test
     fun testGetExpensesFiltered() {
-        val service = ExpenseService()
+        val service = ExpenseService(useMockData = false)
         service.addExpense(Expense("1", 100.0, "Comida", "", "2026-07-04"))
         service.addExpense(Expense("2", 50.0, "Transporte", "", "2026-07-05"))
         service.addExpense(Expense("3", 20.0, "Transporte", "", "2026-07-06"))

@@ -11,14 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.model.AppLanguage
+import com.libra1024.expense_tracker_kt.model.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    currentTheme: String,
+    currentTheme: AppTheme,
     dailyLimit: Double,
     currentLanguage: String,
-    onApplySettings: (String, Double, String) -> Unit,
+    onApplySettings: (AppTheme, Double, String) -> Unit,
     onOpenDrawer: () -> Unit
 ) {
     var limitInput by remember { mutableStateOf(dailyLimit.toString().removeSuffix(".0")) }
@@ -27,8 +28,6 @@ fun SettingsScreen(
     var selectedLanguage by remember { mutableStateOf(initialLanguage) }
     
     var expandedLanguage by remember { mutableStateOf(false) }
-    var selectedTheme by remember { mutableStateOf(currentTheme) }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -71,6 +70,17 @@ fun SettingsScreen(
             }
 
             var expandedTheme by remember { mutableStateOf(false) }
+            var selectedTheme by remember(currentTheme) { mutableStateOf(currentTheme) }
+            val themeOptions = listOf(AppTheme.SYSTEM, AppTheme.LIGHT, AppTheme.DARK)
+            
+            val getThemeName: @Composable (AppTheme) -> String = { theme ->
+                when(theme) {
+                    AppTheme.SYSTEM -> LocalAppStrings.current.sysTheme
+                    AppTheme.LIGHT -> LocalAppStrings.current.lightTheme
+                    AppTheme.DARK -> LocalAppStrings.current.darkTheme
+                }
+            }
+
             Text(LocalAppStrings.current.theme, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
             ExposedDropdownMenuBox(
                 expanded = expandedTheme,
@@ -78,7 +88,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
             ) {
                 OutlinedTextField(
-                    value = selectedTheme,
+                    value = getThemeName(selectedTheme),
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedTheme) },
@@ -89,9 +99,9 @@ fun SettingsScreen(
                     expanded = expandedTheme,
                     onDismissRequest = { expandedTheme = false }
                 ) {
-                    listOf(LocalAppStrings.current.sysTheme, LocalAppStrings.current.lightTheme, LocalAppStrings.current.darkTheme).forEach { theme ->
+                    themeOptions.forEach { theme ->
                         DropdownMenuItem(
-                            text = { Text(theme) },
+                            text = { Text(getThemeName(theme)) },
                             onClick = { selectedTheme = theme; expandedTheme = false }
                         )
                     }

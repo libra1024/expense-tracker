@@ -37,7 +37,8 @@ import com.libra1024.expense_tracker_kt.ui.ExpenseDetailScreen
 import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
 import com.libra1024.expense_tracker_kt.ui.SettingsScreen
 import com.libra1024.expense_tracker_kt.ui.getStrings
-import com.libra1024.expense_tracker_kt.ui.theme.AppTheme
+import com.libra1024.expense_tracker_kt.ui.theme.AppTheme as ComposeAppTheme
+import com.libra1024.expense_tracker_kt.model.AppTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -95,12 +96,12 @@ fun App() {
     val appLanguage by expenseService.appLanguage.collectAsState()
 
     val darkTheme = when (appTheme) {
-        "Oscuro" -> true
-        "Claro" -> false
-        else -> isSystemInDarkTheme()
+        AppTheme.DARK -> true
+        AppTheme.LIGHT -> false
+        AppTheme.SYSTEM -> isSystemInDarkTheme()
     }
 
-    AppTheme(
+    ComposeAppTheme(
         useDarkTheme = darkTheme
     ) {
         CompositionLocalProvider(LocalAppStrings provides getStrings(appLanguage)) {

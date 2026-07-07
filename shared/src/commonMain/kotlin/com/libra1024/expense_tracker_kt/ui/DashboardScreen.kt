@@ -177,11 +177,15 @@ fun DashboardScreen(
             if (expenses.isEmpty()) {
                 Text(LocalAppStrings.current.noExpensesFlt)
             } else {
-                LazyColumn {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 80.dp) // extra padding for FAB
+                ) {
                     items(items = expenses, key = { it.id }) { expense ->
                         ExpenseCard(
                             expense = expense,
-                            modifier = Modifier.clickable { onNavigateToDetail(expense.id) }
+                            onClick = { onNavigateToDetail(expense.id) }
                         )
                     }
                 }

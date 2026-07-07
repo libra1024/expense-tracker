@@ -181,6 +181,7 @@ fun App() {
                     composable("calendar") {
                         CalendarScreen(
                             expenseService = expenseService,
+                            onNavigateToDetail = { id -> navController.navigate("expense_detail/$id") },
                             onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
                         )
                     }

@@ -17,6 +17,7 @@ import com.libra1024.expense_tracker_kt.service.ExpenseService
 @Composable
 fun CalendarScreen(
     expenseService: ExpenseService,
+    onNavigateToDetail: (String) -> Unit = {},
     onOpenDrawer: () -> Unit
 ) {
     var isRangeMode by remember { mutableStateOf(false) }
@@ -59,18 +60,25 @@ fun CalendarScreen(
                     LocalAppStrings.current.expensesOf(startDate!!)
                 }
                 
-                Text(headerText, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+                Text(headerText, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(vertical = 12.dp))
                 if (expenses.isEmpty()) {
                     Text(LocalAppStrings.current.noExpensesDate)
                 } else {
-                    LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(bottom = 16.dp)
+                    ) {
                         items(items = expenses, key = { it.id }) { expense ->
-                            ExpenseCard(expense = expense)
+                            ExpenseCard(
+                                expense = expense,
+                                onClick = { onNavigateToDetail(expense.id) }
+                            )
                         }
                     }
                 }
             } else {
-                Text(LocalAppStrings.current.selectDateToView)
+                Text(LocalAppStrings.current.selectDateToView, modifier = Modifier.padding(top = 12.dp))
             }
         }
     }

@@ -185,8 +185,7 @@ fun DateSelectionCalendar(
                     }
                     
                     // Future date check using bounds
-                    val (sysYear, sysMonth) = getCurrentYearAndMonth()
-                    val isFuture = yearMonthDayGreaterThan(currentYear, currentMonth, day, sysYear, sysMonth, 31) 
+                    val isFuture = yearMonthDayGreaterThan(currentYear, currentMonth, day, today.year, today.monthNumber, today.dayOfMonth)
                     
                     val clickableModifier = if (!isFuture) {
                         Modifier.clickable {

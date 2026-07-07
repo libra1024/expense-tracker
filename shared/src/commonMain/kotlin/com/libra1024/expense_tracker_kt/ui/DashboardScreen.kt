@@ -40,6 +40,8 @@ fun DashboardScreen(
         expenseService.observeExpensesFiltered(startDate = dateFilter, endDate = endDateFilter, category = categoryFilter) 
     }.collectAsState(initial = emptyList())
 
+    val allExpenses by expenseService.expenses.collectAsState()
+
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
         var tempStartDate by remember { mutableStateOf(dateFilter) }
@@ -67,7 +69,7 @@ fun DashboardScreen(
             }
         ) {
             DateSelectionCalendar(
-                expenses = expenses,
+                expenses = allExpenses,
                 isRangeMode = isRangeMode,
                 onRangeModeChange = { isRangeMode = it },
                 startDate = tempStartDate,

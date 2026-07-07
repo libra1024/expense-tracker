@@ -26,6 +26,8 @@ fun CalendarScreen(
     val expenses by remember(startDate, endDate) { 
         expenseService.observeExpensesFiltered(startDate = startDate, endDate = endDate) 
     }.collectAsState(initial = emptyList())
+    
+    val allExpenses by expenseService.expenses.collectAsState()
 
     Scaffold(
         topBar = {
@@ -41,7 +43,7 @@ fun CalendarScreen(
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             DateSelectionCalendar(
-                expenses = expenses,
+                expenses = allExpenses,
                 isRangeMode = isRangeMode,
                 onRangeModeChange = { isRangeMode = it },
                 startDate = startDate,

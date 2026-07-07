@@ -1,157 +1,234 @@
 package com.libra1024.expense_tracker_kt.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.libra1024.expense_tracker_kt.model.Expense
 import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
-import com.libra1024.expense_tracker_kt.util.stringToEpoch
-import com.libra1024.expense_tracker_kt.util.epochToString
 import com.libra1024.expense_tracker_kt.util.getCurrentYearAndMonth
-import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
+
+fun isLeapYearLocal(year: Int): Boolean = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
+
+fun getDaysInMonthLocal(year: Int, month: Int): Int {
+    return when (month) {
+        2 -> if (isLeapYearLocal(year)) 29 else 28
+        4, 6, 9, 11 -> 30
+        else -> 31
+    }
+}
+
+val monthNamesList = listOf(
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateSelectionCalendar(
+    expenses: List<Expense>,
     isRangeMode: Boolean,
     onRangeModeChange: (Boolean) -> Unit,
     startDate: String?,
     endDate: String?,
     onStartDateChange: (String?) -> Unit,
-    onEndDateChange: (String?) -> Unit
+    onEndDateChange: (String?) -> Unit,
+    dailyLimit: Double = 1000.0 // Default limit for traffic light
 ) {
-    val currentOnStartDateChange by rememberUpdatedState(onStartDateChange)
-    val currentOnEndDateChange by rememberUpdatedState(onEndDateChange)
-    val currentOnRangeModeChange by rememberUpdatedState(onRangeModeChange)
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    var currentYear by remember { mutableStateOf(today.year) }
+    var currentMonth by remember { mutableStateOf(today.monthNumber) }
 
-    val initialStart = stringToEpoch(startDate)
-    val initialEnd = stringToEpoch(endDate)
-
-    val currentMonthMaxMillis = remember {
-        val (year, month) = getCurrentYearAndMonth()
-        val nextMonth = if (month == 12) 1 else month + 1
-        val nextMonthYear = if (month == 12) year + 1 else year
-        // First day of next month, at start of day UTC minus 1ms
-        kotlinx.datetime.LocalDate(nextMonthYear, nextMonth, 1).atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds() - 1
-    }
-    
-    val currentYear = remember { getCurrentYearAndMonth().first }
-    
-    val selectableDates = remember(initialStart, initialEnd, currentMonthMaxMillis, currentYear) {
-        object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                return utcTimeMillis <= currentMonthMaxMillis || 
-                       utcTimeMillis == initialStart || 
-                       utcTimeMillis == initialEnd
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            var expandedMonth by remember { mutableStateOf(false) }
+            ExposedDropdownMenuBox(
+                expanded = expandedMonth,
+                onExpandedChange = { expandedMonth = !expandedMonth },
+                modifier = Modifier.weight(1f).padding(end = 4.dp)
+            ) {
+                OutlinedTextField(
+                    value = monthNamesList[currentMonth - 1],
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedMonth) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedMonth,
+                    onDismissRequest = { expandedMonth = false }
+                ) {
+                    monthNamesList.forEachIndexed { index, name ->
+                        DropdownMenuItem(
+                            text = { Text(name) },
+                            onClick = { currentMonth = index + 1; expandedMonth = false }
+                        )
+                    }
+                }
             }
 
-            override fun isSelectableYear(year: Int): Boolean {
-                val startYear = initialStart?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).year }
-                val endYear = initialEnd?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).year }
-                return year <= currentYear || year == startYear || year == endYear
+            var expandedYear by remember { mutableStateOf(false) }
+            val yearRange = (today.year - 5)..(today.year + 5)
+            ExposedDropdownMenuBox(
+                expanded = expandedYear,
+                onExpandedChange = { expandedYear = !expandedYear },
+                modifier = Modifier.weight(1f).padding(start = 4.dp)
+            ) {
+                OutlinedTextField(
+                    value = currentYear.toString(),
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedYear) },
+                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                    colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                )
+                ExposedDropdownMenu(
+                    expanded = expandedYear,
+                    onDismissRequest = { expandedYear = false }
+                ) {
+                    yearRange.forEach { year ->
+                        DropdownMenuItem(
+                            text = { Text(year.toString()) },
+                            onClick = { currentYear = year; expandedYear = false }
+                        )
+                    }
+                }
             }
         }
-    }
-
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+        
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)) {
             Text(LocalAppStrings.current.rangeMode, modifier = Modifier.padding(end = 8.dp))
             Switch(
                 checked = isRangeMode,
                 onCheckedChange = { 
-                    currentOnRangeModeChange(it)
-                    // Retain startDate when switching modes to provide a smoother UX
-                    currentOnEndDateChange(null)
+                    onRangeModeChange(it)
+                    onEndDateChange(null)
                 }
             )
         }
-        val calendarColors = DatePickerDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.background,
-            titleContentColor = MaterialTheme.colorScheme.onBackground,
-            headlineContentColor = MaterialTheme.colorScheme.onBackground,
-            weekdayContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            subheadContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            yearContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            currentYearContentColor = MaterialTheme.colorScheme.primary,
-            selectedYearContentColor = MaterialTheme.colorScheme.onPrimary,
-            selectedYearContainerColor = MaterialTheme.colorScheme.primary,
-            dayContentColor = MaterialTheme.colorScheme.onBackground,
-            disabledDayContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-            selectedDayContentColor = MaterialTheme.colorScheme.onPrimary,
-            selectedDayContainerColor = MaterialTheme.colorScheme.primary,
-            todayContentColor = MaterialTheme.colorScheme.primary,
-            todayDateBorderColor = MaterialTheme.colorScheme.primary,
-            dayInSelectionRangeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
-            dayInSelectionRangeContentColor = MaterialTheme.colorScheme.onBackground
-        )
         
-        if (isRangeMode) {
-            val state = rememberDateRangePickerState(
-                initialSelectedStartDateMillis = stringToEpoch(startDate),
-                initialSelectedEndDateMillis = stringToEpoch(endDate),
-                selectableDates = selectableDates,
-                initialDisplayMode = DisplayMode.Input
-            )
-            
-            // Sync from state to parent
-            LaunchedEffect(state.selectedStartDateMillis, state.selectedEndDateMillis) {
-                val newStart = epochToString(state.selectedStartDateMillis)
-                val newEnd = epochToString(state.selectedEndDateMillis)
-                if (newStart != startDate) currentOnStartDateChange(newStart)
-                if (newEnd != endDate) currentOnEndDateChange(newEnd)
-            }
-            
-            // Sync from parent to state
-            LaunchedEffect(startDate, endDate) {
-                val newStartMillis = stringToEpoch(startDate)
-                val newEndMillis = stringToEpoch(endDate)
-                if (state.selectedStartDateMillis != newStartMillis || state.selectedEndDateMillis != newEndMillis) {
-                    state.setSelection(newStartMillis, newEndMillis)
+        val daysInMonth = getDaysInMonthLocal(currentYear, currentMonth)
+        val firstDayOfMonth = LocalDate(currentYear, currentMonth, 1)
+        val firstDayOfWeek = firstDayOfMonth.dayOfWeek.ordinal + 1 // 1 = Monday
+        val emptyCells = firstDayOfWeek - 1
+
+        val totalCells = emptyCells + daysInMonth
+        
+        val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
+        val warningColor = Color(0xFFFFD54F) // Custom subtle warning
+        val errorContainerColor = MaterialTheme.colorScheme.errorContainer
+        val primaryColor = MaterialTheme.colorScheme.primary
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(7), 
+            modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp).padding(horizontal = 8.dp, vertical = 8.dp)
+        ) {
+            items(listOf("L", "M", "X", "J", "V", "S", "D")) { dayName ->
+                Box(
+                    modifier = Modifier.padding(4.dp).aspectRatio(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = dayName, 
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelMedium
+                    )
                 }
             }
             
-            DateRangePicker(
-                state = state,
-                modifier = Modifier.fillMaxWidth(),
-                title = null,
-                headline = null,
-                showModeToggle = true,
-                colors = calendarColors
-            )
-        } else {
-            val state = rememberDatePickerState(
-                initialSelectedDateMillis = stringToEpoch(startDate),
-                selectableDates = selectableDates,
-                initialDisplayMode = DisplayMode.Input
-            )
-            
-            // Sync from state to parent
-            LaunchedEffect(state.selectedDateMillis) {
-                val newStart = epochToString(state.selectedDateMillis)
-                if (newStart != startDate) currentOnStartDateChange(newStart)
-            }
-            
-            // Sync from parent to state
-            LaunchedEffect(startDate) {
-                val newStartMillis = stringToEpoch(startDate)
-                if (state.selectedDateMillis != newStartMillis) {
-                    state.selectedDateMillis = newStartMillis
+            items(totalCells) { index ->
+                if (index < emptyCells) {
+                    Box(modifier = Modifier.padding(4.dp).aspectRatio(1f))
+                } else {
+                    val day = index - emptyCells + 1
+                    val dateString = "$currentYear-${currentMonth.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
+                    
+                    val totalSpent = expenses.filter { it.date == dateString }.sumOf { it.amount }
+                    val cellColor = when {
+                        totalSpent <= 0.0 -> Color.Transparent
+                        totalSpent < dailyLimit * 0.5 -> primaryContainerColor
+                        totalSpent < dailyLimit -> warningColor
+                        else -> errorContainerColor
+                    }
+                    
+                    val isSelected = if (isRangeMode) {
+                        if (startDate != null && endDate != null) {
+                            dateString >= minOf(startDate, endDate) && dateString <= maxOf(startDate, endDate)
+                        } else if (startDate != null) {
+                            dateString == startDate
+                        } else {
+                            false
+                        }
+                    } else {
+                        dateString == startDate
+                    }
+                    
+                    // Future date check using bounds
+                    val (sysYear, sysMonth) = getCurrentYearAndMonth()
+                    val isFuture = yearMonthDayGreaterThan(currentYear, currentMonth, day, sysYear, sysMonth, 31) 
+                    
+                    val clickableModifier = if (!isFuture) {
+                        Modifier.clickable {
+                            if (isRangeMode) {
+                                if (startDate == null || (startDate != null && endDate != null)) {
+                                    onStartDateChange(dateString)
+                                    onEndDateChange(null)
+                                } else {
+                                    onEndDateChange(dateString)
+                                }
+                            } else {
+                                onStartDateChange(dateString)
+                                onEndDateChange(null)
+                            }
+                        }
+                    } else Modifier
+
+                    Box(
+                        modifier = Modifier.padding(4.dp).aspectRatio(1f).clip(CircleShape)
+                            .background(cellColor)
+                            .border(
+                                width = if (isSelected) 2.dp else 0.dp, 
+                                color = if (isSelected) primaryColor else Color.Transparent, 
+                                shape = CircleShape
+                            )
+                            .then(clickableModifier),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = day.toString(), 
+                            color = if (isFuture) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f) else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
-            
-            DatePicker(
-                state = state,
-                modifier = Modifier.fillMaxWidth(),
-                title = null,
-                headline = null,
-                showModeToggle = true,
-                colors = calendarColors
-            )
         }
     }
+}
+
+// Simple helper to check if a date is greater than the max boundary
+fun yearMonthDayGreaterThan(y1: Int, m1: Int, d1: Int, y2: Int, m2: Int, d2: Int): Boolean {
+    if (y1 != y2) return y1 > y2
+    if (m1 != m2) return m1 > m2
+    return d1 > d2
 }

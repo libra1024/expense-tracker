@@ -41,6 +41,7 @@ fun CalendarScreen(
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             DateSelectionCalendar(
+                expenses = expenses,
                 isRangeMode = isRangeMode,
                 onRangeModeChange = { isRangeMode = it },
                 startDate = startDate,

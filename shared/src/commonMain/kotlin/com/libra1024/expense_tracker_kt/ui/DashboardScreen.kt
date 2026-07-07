@@ -36,6 +36,10 @@ fun DashboardScreen(
     var showDatePicker by remember { mutableStateOf(false) }
     var isRangeMode by remember { mutableStateOf(false) }
 
+    val expenses by remember(dateFilter, endDateFilter, categoryFilter) { 
+        expenseService.observeExpensesFiltered(startDate = dateFilter, endDate = endDateFilter, category = categoryFilter) 
+    }.collectAsState(initial = emptyList())
+
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
         var tempStartDate by remember { mutableStateOf(dateFilter) }
@@ -63,6 +67,7 @@ fun DashboardScreen(
             }
         ) {
             DateSelectionCalendar(
+                expenses = expenses,
                 isRangeMode = isRangeMode,
                 onRangeModeChange = { isRangeMode = it },
                 startDate = tempStartDate,
@@ -72,10 +77,6 @@ fun DashboardScreen(
             )
         }
     }
-
-    val expenses by remember(dateFilter, endDateFilter, categoryFilter) { 
-        expenseService.observeExpensesFiltered(startDate = dateFilter, endDate = endDateFilter, category = categoryFilter) 
-    }.collectAsState(initial = emptyList())
 
     Scaffold(
         topBar = { 

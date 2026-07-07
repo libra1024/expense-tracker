@@ -34,10 +34,7 @@ fun getDaysInMonthLocal(year: Int, month: Int): Int {
     }
 }
 
-val monthNamesList = listOf(
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-)
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,7 +48,7 @@ fun DateSelectionCalendar(
     onEndDateChange: (String?) -> Unit,
     dailyLimit: Double = 1000.0 // Default limit for traffic light
 ) {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     var currentYear by remember { mutableStateOf(today.year) }
     var currentMonth by remember { mutableStateOf(today.monthNumber) }
 
@@ -68,7 +65,7 @@ fun DateSelectionCalendar(
                 modifier = Modifier.weight(1f).padding(end = 4.dp)
             ) {
                 OutlinedTextField(
-                    value = monthNamesList[currentMonth - 1],
+                    value = LocalAppStrings.current.monthsList[currentMonth - 1],
                     onValueChange = {},
                     readOnly = true,
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedMonth) },
@@ -79,7 +76,7 @@ fun DateSelectionCalendar(
                     expanded = expandedMonth,
                     onDismissRequest = { expandedMonth = false }
                 ) {
-                    monthNamesList.forEachIndexed { index, name ->
+                    LocalAppStrings.current.monthsList.forEachIndexed { index, name ->
                         DropdownMenuItem(
                             text = { Text(name) },
                             onClick = { currentMonth = index + 1; expandedMonth = false }
@@ -140,11 +137,17 @@ fun DateSelectionCalendar(
         val errorContainerColor = MaterialTheme.colorScheme.errorContainer
         val primaryColor = MaterialTheme.colorScheme.primary
 
+        val expensesByDate = remember(expenses, currentYear, currentMonth) {
+            val prefix = "$currentYear-${currentMonth.toString().padStart(2, '0')}"
+            expenses.filter { it.date.startsWith(prefix) }.groupBy { it.date }
+        }
+
+        val daysOfWeek = LocalAppStrings.current.daysOfWeekList
         LazyVerticalGrid(
             columns = GridCells.Fixed(7), 
             modifier = Modifier.fillMaxWidth().heightIn(max = 400.dp).padding(horizontal = 8.dp, vertical = 8.dp)
         ) {
-            items(listOf("L", "M", "X", "J", "V", "S", "D")) { dayName ->
+            items(daysOfWeek) { dayName ->
                 Box(
                     modifier = Modifier.padding(4.dp).aspectRatio(1f),
                     contentAlignment = Alignment.Center
@@ -164,7 +167,7 @@ fun DateSelectionCalendar(
                     val day = index - emptyCells + 1
                     val dateString = "$currentYear-${currentMonth.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
                     
-                    val totalSpent = expenses.filter { it.date == dateString }.sumOf { it.amount }
+                    val totalSpent = expensesByDate[dateString]?.sumOf { it.amount } ?: 0.0
                     val cellColor = when {
                         totalSpent <= 0.0 -> Color.Transparent
                         totalSpent < dailyLimit * 0.5 -> primaryContainerColor
@@ -194,7 +197,12 @@ fun DateSelectionCalendar(
                                     onStartDateChange(dateString)
                                     onEndDateChange(null)
                                 } else {
-                                    onEndDateChange(dateString)
+                                    if (dateString < startDate) {
+                                        onEndDateChange(startDate)
+                                        onStartDateChange(dateString)
+                                    } else {
+                                        onEndDateChange(dateString)
+                                    }
                                 }
                             } else {
                                 onStartDateChange(dateString)

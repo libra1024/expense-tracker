@@ -46,7 +46,9 @@ data class AppStrings(
     val pmCash: String = "Efectivo",
     val pmDebitCard: String = "Tarjeta de Débito",
     val pmCreditCard: String = "Tarjeta de Crédito",
-    val pmTransfer: String = "Transferencia"
+    val pmTransfer: String = "Transferencia",
+    val monthsList: List<String> = listOf("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"),
+    val daysOfWeekList: List<String> = listOf("L", "M", "X", "J", "V", "S", "D")
 )
 
 val esStrings = AppStrings()
@@ -95,7 +97,9 @@ val enStrings = AppStrings(
     pmCash = "Cash",
     pmDebitCard = "Debit Card",
     pmCreditCard = "Credit Card",
-    pmTransfer = "Transfer"
+    pmTransfer = "Transfer",
+    monthsList = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
+    daysOfWeekList = listOf("M", "T", "W", "T", "F", "S", "S")
 )
 
 fun getStrings(language: String): AppStrings {

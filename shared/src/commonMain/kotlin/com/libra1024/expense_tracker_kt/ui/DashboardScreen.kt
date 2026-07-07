@@ -40,10 +40,9 @@ fun DashboardScreen(
         expenseService.observeExpensesFiltered(startDate = dateFilter, endDate = endDateFilter, category = categoryFilter) 
     }.collectAsState(initial = emptyList())
 
-    val allExpenses by expenseService.expenses.collectAsState()
-
     // Place the dialog at the top level of the Scaffold or inside the Column
     if (showDatePicker) {
+        val allExpenses by expenseService.expenses.collectAsState(initial = emptyList())
         var tempStartDate by remember { mutableStateOf(dateFilter) }
         var tempEndDate by remember { mutableStateOf(endDateFilter) }
 

@@ -48,7 +48,7 @@ fun DateSelectionCalendar(
     onEndDateChange: (String?) -> Unit,
     dailyLimit: Double = 1000.0 // Default limit for traffic light
 ) {
-    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
     var currentYear by remember { mutableStateOf(today.year) }
     var currentMonth by remember { mutableStateOf(today.monthNumber) }
 

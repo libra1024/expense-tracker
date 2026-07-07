@@ -72,12 +72,20 @@ fun ExpenseDetailScreen(
                 
                 Spacer(modifier = Modifier.height(32.dp))
                 
-                Column(modifier = Modifier.fillMaxWidth().padding(32.dp)) {
-                    DetailRow(label = LocalAppStrings.current.description, value = expense.description)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                    DetailRow(label = LocalAppStrings.current.date, value = expense.date)
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                    DetailRow(label = LocalAppStrings.current.paymentMethod, value = expense.paymentMethod)
+                OutlinedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.outlinedCardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(32.dp)) {
+                        DetailRow(label = LocalAppStrings.current.description, value = expense.description)
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        DetailRow(label = LocalAppStrings.current.date, value = expense.date)
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        DetailRow(label = LocalAppStrings.current.paymentMethod, value = expense.paymentMethod)
+                    }
                 }
             }
         }

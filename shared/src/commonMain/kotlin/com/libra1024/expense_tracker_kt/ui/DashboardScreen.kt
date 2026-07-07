@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.libra1024.expense_tracker_kt.service.ExpenseService
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import com.libra1024.expense_tracker_kt.getTodayDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,11 +31,25 @@ fun DashboardScreen(
     onOpenDrawer: () -> Unit = {}
 ) {
     var categoryFilter by remember { mutableStateOf<String?>(null) }
-    var dateFilter by remember { mutableStateOf<String?>(null) }
-    var endDateFilter by remember { mutableStateOf<String?>(null) }
+    
+    // Initialize to current month
+    val initialDateRange = remember {
+        val today = com.libra1024.expense_tracker_kt.getTodayDate()
+        val year = today.year
+        val month = today.monthNumber
+        
+        val daysInMonth = com.libra1024.expense_tracker_kt.util.getDaysInMonth(year, month)
+        
+        val start = "$year-${month.toString().padStart(2, '0')}-01"
+        val end = "$year-${month.toString().padStart(2, '0')}-${daysInMonth.toString().padStart(2, '0')}"
+        Pair(start, end)
+    }
+
+    var dateFilter by remember { mutableStateOf<String?>(initialDateRange.first) }
+    var endDateFilter by remember { mutableStateOf<String?>(initialDateRange.second) }
     var expandedCategory by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
-    var isRangeMode by remember { mutableStateOf(false) }
+    var isRangeMode by remember { mutableStateOf(true) }
 
     val expenses by remember(dateFilter, endDateFilter, categoryFilter) { 
         expenseService.observeExpensesFiltered(startDate = dateFilter, endDate = endDateFilter, category = categoryFilter) 

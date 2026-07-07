@@ -23,24 +23,15 @@ import com.libra1024.expense_tracker_kt.ui.LocalAppStrings
 import kotlinx.datetime.LocalDate
 import kotlinx.coroutines.launch
 import com.libra1024.expense_tracker_kt.getTodayDate
-
-fun isLeapYearLocal(year: Int): Boolean = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)
-
-fun getDaysInMonthLocal(year: Int, month: Int): Int {
-    return when (month) {
-        2 -> if (isLeapYearLocal(year)) 29 else 28
-        4, 6, 9, 11 -> 30
-        else -> 31
-    }
-}
+import com.libra1024.expense_tracker_kt.util.getDaysInMonth
 
 // Helper to calculate page index from Year/Month
-fun getPageIndexFromDate(year: Int, month: Int): Int {
+private fun getPageIndexFromDate(year: Int, month: Int): Int {
     return (year - 2000) * 12 + (month - 1)
 }
 
 // Helper to calculate Year/Month from page index
-fun getDateFromPageIndex(page: Int): Pair<Int, Int> {
+private fun getDateFromPageIndex(page: Int): Pair<Int, Int> {
     val year = 2000 + (page / 12)
     val month = (page % 12) + 1
     return Pair(year, month)
@@ -160,7 +151,7 @@ fun DateSelectionCalendar(
         ) { page ->
             val (pageYear, pageMonth) = getDateFromPageIndex(page)
             
-            val daysInMonth = getDaysInMonthLocal(pageYear, pageMonth)
+            val daysInMonth = getDaysInMonth(pageYear, pageMonth)
             val firstDayOfMonth = LocalDate(pageYear, pageMonth, 1)
             val firstDayOfWeek = firstDayOfMonth.dayOfWeek.ordinal + 1 // 1 = Monday
             val emptyCells = firstDayOfWeek - 1
@@ -268,7 +259,7 @@ fun DateSelectionCalendar(
     }
 }
 
-fun yearMonthDayGreaterThan(y1: Int, m1: Int, d1: Int, y2: Int, m2: Int, d2: Int): Boolean {
+private fun yearMonthDayGreaterThan(y1: Int, m1: Int, d1: Int, y2: Int, m2: Int, d2: Int): Boolean {
     if (y1 != y2) return y1 > y2
     if (m1 != m2) return m1 > m2
     return d1 > d2
